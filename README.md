@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="V0" src="https://img.shields.io/badge/release-V0.1-171717" />
+  <img alt="V0.2" src="https://img.shields.io/badge/release-V0.2-171717" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5.1-black" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3.1-149ECA" />
   <img alt="AI / RAG" src="https://img.shields.io/badge/AI%20%2F%20RAG-deferred-777777" />
@@ -15,48 +15,58 @@
 
 ## Product vision
 
-PUMA Intelligence explores how a premium sportswear storefront can connect product discovery with the operational systems behind modern retail. The first release focuses on a usable, responsive shopping experience and a deterministic, understandable feature set before introducing more advanced intelligence.
+PUMA Intelligence explores how a premium sportswear storefront can connect product discovery with the operational systems behind modern retail. The current release focuses on a polished, responsive product-discovery experience and a deterministic, understandable feature set before introducing more advanced intelligence.
 
-**V0 objective:** deliver a polished product-discovery storefront with category filters, keyword search, price sorting, product detail/size selection and a browser-persisted demo bag.
+**V0.2 objective:** deliver a visually distinctive storefront with dimensional product artwork, a broader fictional assortment, category filters, keyword search, price sorting, product detail/size selection and a browser-persisted demo bag.
 
-## V0.1 features
+## V0.2 features
 
-- Editorial storefront with responsive desktop and mobile layouts.
-- Four original, fictional sample products with original generated vector artwork.
-- Category filters for Sportstyle, Running and Training.
-- Client-side text search across product, category, family and colour fields.
-- Price sorting.
-- Product quick-view with size selection.
-- Shopping bag with quantity adjustment, clear-bag action and local browser persistence.
+- Premium editorial storefront with responsive desktop, tablet and mobile layouts.
+- Twelve fictional product concepts across Sportstyle, Running and Training.
+- Nine new original, gradient-rich SVG product renders with dimensional lighting, sculpted forms and studio backdrops.
+- Dark studio hero composition with perspective, orbit details and subtle float motion.
+- Product cards with perspective hover movement, product tags and quick-view interactions.
+- Category filters, keyword search across product/category/colour/material, and price sorting.
+- Product quick-view with sizes and material-study details.
+- Demo bag with quantity adjustment, clear-bag action and browser localStorage persistence.
+- Escape-key dismissal, focus-visible states, reduced-motion support and mobile-specific layouts.
 - Explicit demo notices: no real checkout, payment, account, customer or inventory processing.
 
 ## Research-informed assortment
 
-The demo assortment is inspired by publicly visible product families such as Speedcat, Suede, Palermo and NITRO, and PUMA's published focus areas across Sportstyle, Running, Training and Football.
+The demo assortment is informed by publicly visible sportswear categories and product-family merchandising. It does not copy official product SKUs or use PUMA sales data.
 
-Official public references:
+Public references:
 - [PUMA India bestsellers](https://in.puma.com/in/en/bestsellers)
 - [PUMA US best sellers](https://us.puma.com/us/en/puma/best-sellers)
 - [PUMA Annual Report 2025 — Product development and design](https://annual-report.puma.com/2025/en/combined-management-report/puma-group-essential-information/product-development-and-design/index.html)
 
-A product appearing on a regional bestseller page is a merchandising signal, not audited sales data. This project does **not** claim actual PUMA sales ranking, unit sales, revenue, market share or access to private company data. The sample products below are fictional design concepts, not official PUMA SKUs.
+A product appearing on a regional bestseller page is a merchandising signal, not audited sales data. This project does **not** claim actual PUMA sales ranking, unit sales, revenue, market share or access to private company data. All names and designs in the following catalogue are fictional concepts, not official PUMA SKUs.
 
-| Demo product | Inspiration category | Sample price |
+| Demo product | Category | Sample price |
 |---|---|---:|
-| Speedform Racer | Motorsport / Sportstyle | ₹6,499 |
-| Court Classic 82 | Terrace / Heritage | ₹5,299 |
-| Velocity Form 4 | Running / Daily trainer | ₹8,999 |
-| Track Lab Jacket | Training / Layering | ₹4,599 |
+| Speedform Racer | Sportstyle | ₹6,499 |
+| Court Classic 82 | Sportstyle | ₹5,299 |
+| Velocity Form 4 | Running | ₹8,999 |
+| Track Lab Jacket | Training | ₹4,599 |
+| Velocity Sculpt X | Running | ₹10,999 |
+| Terra Trail 2 | Running | ₹9,499 |
+| Courtline 88 | Sportstyle | ₹5,799 |
+| Metro Suede LX | Sportstyle | ₹6,999 |
+| Aero Knit Pro | Running | ₹8,299 |
+| Studio Training Tee | Training | ₹1,899 |
+| Motion Zip Hoodie | Training | ₹3,999 |
+| Warm-Up Track Pant | Training | ₹3,299 |
 
 ## Technology
 
-### Current V0 frontend
+### Current V0.2 frontend
 - Next.js 16.5.1 App Router
 - React 19.3.1
 - TypeScript 5.9
-- Custom responsive CSS design system
-- Browser localStorage for the demonstration bag
+- Custom responsive CSS design system and CSS 3D transforms
 - Original SVG product artwork
+- Browser localStorage for the demo bag
 
 ### Planned backend and platform
 - Java 21 and Spring Boot REST API
@@ -66,11 +76,11 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 - GitHub Actions for CI
 - Vercel for the frontend; a separate suitable host for the API and database
 
-The API and database are **not part of the current V0.1 runtime**. The current bag is browser-local and is not production commerce persistence.
+The API and database are **not part of the current V0.2 runtime**. The current bag is browser-local and is not production commerce persistence.
 
 ## Architecture direction
 
-V0.1 is a client-side storefront. The backend target is a **modular monolith**, not a set of premature microservices:
+V0.2 is a client-side storefront. The backend target is a **modular monolith**, not a set of premature microservices:
 
 ```text
 Browser
@@ -124,25 +134,25 @@ No environment variables are required for the current client-only demo. See [DEP
 
 ## Roadmap
 
-1. **V0.1 — Product discovery:** storefront, sample catalogue, filtering, search, quick-view and demo bag.
-2. **V0.2 — Catalog API:** product/category/variant endpoints and persistence.
-3. **V0.3 — Inventory:** stock visibility, safe updates and store availability.
-4. **V0.4 — Commerce:** server-backed cart, simulated checkout, orders and order history.
-5. **V0.5 — Operations:** admin workflows and summary analytics.
-6. **V0.6 — Hardening:** auth/RBAC, validation, automated tests, accessibility and observability.
-7. **V0 deploy:** production frontend and smoke-test checklist.
-8. **Post-V0:** separately scoped AI assistant and RAG capabilities.
+1. **V0.1 — Product discovery:** initial storefront, filtering, search, quick-view and demo bag.
+2. **V0.2 — Visual expansion:** 12-product catalogue, original dimensional artwork, responsive studio layout and interaction polish.
+3. **V0.3 — Catalog API:** product/category/variant endpoints and persistence.
+4. **V0.4 — Inventory:** stock visibility, safe updates and store availability.
+5. **V0.5 — Commerce:** server-backed cart, simulated checkout, orders and order history.
+6. **V0.6 — Operations:** admin workflows and summary analytics.
+7. **V0.7 — Hardening:** auth/RBAC, validation, automated tests, accessibility and observability.
+8. **Post-core:** separately scoped AI assistant and RAG capabilities.
 
 ## Resume positioning
 
 **PUMA Intelligence — Independent Sportswear Commerce & Retail Operations Demo**  
-Designed a premium, responsive full-stack commerce prototype with searchable product discovery, category filtering, variant selection and a persistent demo bag; documented a modular-monolith backend direction for catalog, inventory and orders. Built with Next.js, React, TypeScript and custom CSS, with Java/Spring Boot/PostgreSQL planned as the next implementation milestone.
+Built a premium, responsive commerce prototype with a 12-item fictional catalogue, original dimensional SVG product artwork, CSS perspective interactions, category filtering, search, sorting, variant selection and a browser-persisted demo bag. Built with Next.js, React, TypeScript and custom CSS; Java/Spring Boot/PostgreSQL are planned follow-on services, not yet implemented.
 
 Describe this as an **independent portfolio demonstration inspired by public sportswear retail workflows**. Do not represent it as official PUMA work, employment, a PUMA client engagement or a production system used by PUMA.
 
 ## Product imagery and licensing
 
-The current product illustrations are original generated vector artwork and are not official PUMA product photographs. Do not scrape, mirror or commit proprietary retail photography without permission. Future photography must be original, appropriately licensed or explicitly permitted for the intended display and redistribution.
+All product artwork in this repository is original demo vector artwork created for this project. It is not official PUMA product photography and does not represent official PUMA SKUs. Do not scrape, mirror or commit proprietary retail photography without permission. Future photography must be original, appropriately licensed or explicitly permitted for the intended display and redistribution.
 
 ## License
 
