@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" role="img" aria-label="Velocity Sculpt X original 3D-inspired demo product render">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#20252b"/><stop offset="1" stop-color="#d6dbe0"/></linearGradient></defs><rect width="900" height="720" fill="url(#bg)"/>
+<defs>
+ <linearGradient id="upper" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#181c22"/><stop offset=".48" stop-color="#303944"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+ <linearGradient id="sole" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fafafa"/><stop offset=".48" stop-color="#aeb6c0"/><stop offset="1" stop-color="#8a8d92"/></linearGradient>
+ <linearGradient id="trim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff463c"/><stop offset="1" stop-color="#b91f25"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="19"/></filter>
+ <pattern id="mesh" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 0 13 13M13 0 0 13" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/></pattern>
+ <clipPath id="upperClip"><path d="M123 416C180 394 233 351 297 323L428 273C474 254 519 264 561 297L674 373 783 411C811 422 824 450 806 477 791 500 752 509 698 512L202 528C155 530 116 511 105 482 98 458 103 431 123 416Z"/></clipPath>
+</defs>
+<ellipse cx="462" cy="561" rx="350" ry="43" fill="#000" opacity=".24" filter="url(#shadow)"/>
+<g transform="rotate(-5 450 420)">
+ <path d="M120 446C180 423 241 382 302 354L431 303C481 285 527 295 569 326L681 398 790 432C820 443 831 466 815 490 799 515 754 524 697 527L202 543C151 545 111 526 100 496 91 473 98 458 120 446Z" fill="#26292d" opacity=".9"/>
+ <path d="M120 446C180 423 241 382 302 354L431 303C481 285 527 295 569 326L681 398 790 432C820 443 831 466 815 490 799 515 754 524 697 527L202 543C151 545 111 526 100 496 91 473 98 458 120 446Z" fill="url(#upper)"/>
+ <path d="M125 457C225 433 270 396 328 376L440 335C485 318 522 327 557 353L677 420 780 450" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="8" stroke-linecap="round"/>
+ <g clip-path="url(#upperClip)"><path d="M110 350 820 490M130 330 835 470M145 310 840 450" stroke="url(#shine)" stroke-width="32" opacity=".5"/><rect x="100" y="270" width="740" height="280" fill="url(#mesh)" opacity=".6"/></g>
+ <path d="M103 495C212 520 360 518 508 505L704 489C761 483 799 473 815 457 825 482 808 513 770 531 736 549 685 556 629 558L210 572C151 573 108 554 96 528 90 513 94 502 103 495Z" fill="url(#sole)"/>
+ <path d="M105 515C248 545 393 536 548 524L722 508C764 504 793 495 810 483" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7"/>
+ <path d="M118 532 128 546M156 541 166 557M203 548 210 564M691 532 696 547M742 519 748 535" stroke="#34383e" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+ <path d="M318 348C366 305 423 286 475 296L535 315 491 416 360 447 258 421Z" fill="#414b57" opacity=".9"/>
+ <path d="M319 357C382 327 436 308 489 320L529 339" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5"/>
+ <path d="M545 337C582 354 619 382 663 412L625 468 550 446Z" fill="#ff463c" opacity=".92"/>
+ <path d="M542 342 616 399 588 428 528 390Z" fill="#b91f25" opacity=".88"/>
+ <path d="M290 365 390 321M281 388 399 341M276 413 408 365" stroke="#e3e5e6" stroke-width="9" stroke-linecap="round"/>
+ <path d="M306 359 421 322M297 382 433 341M291 406 440 361" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
+ <path d="M203 430C257 430 287 446 315 467L272 492C226 482 184 473 146 465Z" fill="#fff" opacity=".16"/>
+ <path d="M130 448C157 419 188 399 224 383" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
+ <path d="M653 410C694 432 738 444 790 456" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="6"/>
+ <path d="M120 490C210 506 295 501 375 493" fill="none" stroke="#ff463c" stroke-width="7" stroke-linecap="round"/>
+</g>
+<g opacity=".8"><path d="M75 606H825" stroke="#8c8c8c" stroke-opacity=".35"/><text x="78" y="642" fill="#73777c" font-family="Arial,sans-serif" font-size="15" letter-spacing="5">STUDIO OBJECT / VELOCITY SCULPT X</text><text x="820" y="642" text-anchor="end" fill="#73777c" font-family="Arial,sans-serif" font-size="15" letter-spacing="4">FORM  /  2026</text></g>
+</svg>
