@@ -10,6 +10,7 @@ type Product = {
   category: Exclude<Category, "All">;
   price: number;
   image: string;
+  imageSource: string;
   color: string;
   description: string;
   sizes: string[];
@@ -19,19 +20,34 @@ type Product = {
 type CartLine = { productId: string; size: string; quantity: number };
 
 const products: Product[] = [
-  { id: "si-speedform-01", name: "Speedform Racer", family: "ARCHIVE / MOTORSPORT", category: "Sportstyle", price: 6499, image: "/products/speedform-racer.svg", color: "Black / Signal Red", description: "A low-profile motorsport-inspired silhouette with a sleek upper, tonal detailing and an everyday-ready profile. Original fictional demo design.", sizes: ["7", "8", "9", "10", "11"], tag: "EDITOR'S PICK", material: "Sculpted synthetic upper" },
-  { id: "si-court-02", name: "Court Classic 82", family: "TERRACE / HERITAGE", category: "Sportstyle", price: 5299, image: "/products/court-classic.svg", color: "Warm White / Navy", description: "A clean court-inspired everyday sneaker with a soft neutral palette and a familiar heritage profile. Original fictional demo design.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "HERITAGE FORM", material: "Soft-touch court upper" },
-  { id: "si-nitro-03", name: "Velocity Form 4", family: "RUNNING / DAILY TRAINER", category: "Running", price: 8999, image: "/products/nitro-runner.svg", color: "Charcoal / Signal Blue", description: "A cushioned daily trainer concept with engineered mesh, a sculpted midsole and contrast outsole accents. Original fictional demo design.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "RUN READY", material: "Engineered mesh / foam" },
-  { id: "si-track-04", name: "Track Lab Jacket", family: "TRAINING / LAYERING", category: "Training", price: 4599, image: "/products/track-jacket.svg", color: "Black / Graphite", description: "A technical warm-up layer concept with a high collar, articulated panels and zip pockets. Original fictional demo design.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "TRAINING LAYER", material: "Lightweight woven shell" },
-  { id: "si-velocity-05", name: "Velocity Sculpt X", family: "RUNNING / ENERGY RETURN", category: "Running", price: 10999, image: "/products/velocity-sculpt.svg", color: "Carbon / Signal Red", description: "A futuristic road-running concept with a sculpted rocker profile, layered engineered mesh and a high-contrast stability frame.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "NEW DIMENSION", material: "Engineered mesh / sculpted foam" },
-  { id: "si-terra-06", name: "Terra Trail 2", family: "RUNNING / OFF-ROAD", category: "Running", price: 9499, image: "/products/terra-trail.svg", color: "Moss / Sandstone", description: "A trail-ready concept built around a protective upper, grounded colour palette and a rugged multi-surface outsole.", sizes: ["7", "8", "9", "10", "11"], tag: "TRAIL SERIES", material: "Ripstop-inspired textile" },
-  { id: "si-courtline-07", name: "Courtline 88", family: "SPORTSTYLE / COURT", category: "Sportstyle", price: 5799, image: "/products/courtline-88.svg", color: "Ivory / Deep Navy", description: "A refined court silhouette with warm neutral panels, clean lines and a contrast heel detail for everyday rotation.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "COURT ESSENTIAL", material: "Synthetic leather concept" },
-  { id: "si-metro-08", name: "Metro Suede LX", family: "SPORTSTYLE / CITY", category: "Sportstyle", price: 6999, image: "/products/metro-suede.svg", color: "Warm Taupe / Forest", description: "A city-ready low profile with a suede-inspired finish, tonal layers and a restrained heritage colour story.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "CITY UNIFORM", material: "Suede-inspired upper" },
-  { id: "si-aero-09", name: "Aero Knit Pro", family: "RUNNING / LIGHTWEIGHT", category: "Running", price: 8299, image: "/products/aero-knit.svg", color: "Graphite / Volt", description: "A breathable lightweight trainer concept with a precision-knit upper, responsive cushioning and vivid trail-inspired accents.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "LIGHT ON FEET", material: "Technical knit / foam" },
-  { id: "si-tee-10", name: "Studio Training Tee", family: "TRAINING / ESSENTIALS", category: "Training", price: 1899, image: "/products/studio-tee.svg", color: "Black / Ember", description: "A clean training layer concept with a relaxed athletic cut and subtle contrast detailing for everyday sessions.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "DAILY ROTATION", material: "Soft performance jersey" },
-  { id: "si-hoodie-11", name: "Motion Zip Hoodie", family: "TRAINING / WARM-UP", category: "Training", price: 3999, image: "/products/motion-hoodie.svg", color: "Slate / Chalk", description: "A layered zip hoodie concept with dimensional panel work, an adjustable hood and a structured warm-up silhouette.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "LAYER UP", material: "Brushed knit concept" },
-  { id: "si-pant-12", name: "Warm-Up Track Pant", family: "TRAINING / MOVEMENT", category: "Training", price: 3299, image: "/products/warmup-pant.svg", color: "Black / Graphite", description: "A streamlined track-pant concept with articulated seams, a tapered shape and versatile training-to-street styling.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "MOVEMENT FIT", material: "Lightweight stretch weave" },
+  { id: "si-speedform-01", name: "Speedform Racer", family: "ARCHIVE / MOTORSPORT", category: "Sportstyle", price: 6499, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/406329/01/sv01/fnd/IND/fmt/png/Speedcat-Sneakers", imageSource: "https://in.puma.com/in/en/pd/speedcat-sneakers/406329", color: "Black / Signal Red", description: "A low-profile motorsport-inspired silhouette with a sleek upper, tonal detailing and an everyday-ready profile. Original fictional demo design.", sizes: ["7", "8", "9", "10", "11"], tag: "EDITOR'S PICK", material: "Sculpted synthetic upper" },
+  { id: "si-court-02", name: "Court Classic 82", family: "TERRACE / HERITAGE", category: "Sportstyle", price: 5299, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/402692/01/sv01/fnd/IND/fmt/png/Palermo-Sneakers", imageSource: "https://in.puma.com/in/en/pd/palermo-sneakers/402692", color: "Warm White / Navy", description: "A clean court-inspired everyday sneaker with a soft neutral palette and a familiar heritage profile. Original fictional demo design.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "HERITAGE FORM", material: "Soft-touch court upper" },
+  { id: "si-nitro-03", name: "Velocity Form 4", family: "RUNNING / DAILY TRAINER", category: "Running", price: 8999, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/377748/19/fnd/UKR/w/1000/h/1000/fmt/png", imageSource: "https://in.puma.com/in/en/pd/velocity-nitro-3-mens-running-shoes/377748", color: "Charcoal / Signal Blue", description: "A cushioned daily trainer concept with engineered mesh, a sculpted midsole and contrast outsole accents. Original fictional demo design.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "RUN READY", material: "Engineered mesh / foam" },
+  { id: "si-track-04", name: "Track Lab Jacket", family: "TRAINING / LAYERING", category: "Training", price: 4599, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/527717/01/mod01/fnd/IND/fmt/png/CLOUDSPUN-Full-Zip-Men%27s-Training-Jacket", imageSource: "https://in.puma.com/in/en/pd/cloudspun-full-zip-mens-training-jacket/527717", color: "Black / Graphite", description: "A technical warm-up layer concept with a high collar, articulated panels and zip pockets. Original fictional demo design.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "TRAINING LAYER", material: "Lightweight woven shell" },
+  { id: "si-velocity-05", name: "Velocity Sculpt X", family: "RUNNING / ENERGY RETURN", category: "Running", price: 10999, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/311046/01/sv01/fnd/IND/fmt/png/Magnify-NITRO%E2%84%A2-3-Men%27s-Running-Shoes", imageSource: "https://in.puma.com/in/en/pd/magnify-nitro-3-high-cushion-performance-mens-running-shoes/311046", color: "Carbon / Signal Red", description: "A futuristic road-running concept with a sculpted rocker profile, layered engineered mesh and a high-contrast stability frame.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "NEW DIMENSION", material: "Engineered mesh / sculpted foam" },
+  { id: "si-terra-06", name: "Terra Trail 2", family: "RUNNING / OFF-ROAD", category: "Running", price: 9499, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/313488/05/sv01/fnd/ZAF/w/600/h/600/fmt/png", imageSource: "https://za.puma.com/men/shoes/running", color: "Moss / Sandstone", description: "A trail-ready concept built around a protective upper, grounded colour palette and a rugged multi-surface outsole.", sizes: ["7", "8", "9", "10", "11"], tag: "TRAIL SERIES", material: "Ripstop-inspired textile" },
+  { id: "si-courtline-07", name: "Courtline 88", family: "SPORTSTYLE / COURT", category: "Sportstyle", price: 5799, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/399844/01/sv01/fnd/IND/fmt/png/Court-Shatter-Low-Sneakers", imageSource: "https://in.puma.com/in/en/pd/court-shatter-low-sneakers/399844", color: "Ivory / Deep Navy", description: "A refined court silhouette with warm neutral panels, clean lines and a contrast heel detail for everyday rotation.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "COURT ESSENTIAL", material: "Synthetic leather concept" },
+  { id: "si-metro-08", name: "Metro Suede LX", family: "SPORTSTYLE / CITY", category: "Sportstyle", price: 6999, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/399781/01/sv01/fnd/IND/fmt/png/Suede-Classic-Sneakers", imageSource: "https://in.puma.com/in/en/pd/suede-classic-sneakers/399781", color: "Warm Taupe / Forest", description: "A city-ready low profile with a suede-inspired finish, tonal layers and a restrained heritage colour story.", sizes: ["6", "7", "8", "9", "10", "11"], tag: "CITY UNIFORM", material: "Suede-inspired upper" },
+  { id: "si-aero-09", name: "Aero Knit Pro", family: "RUNNING / LIGHTWEIGHT", category: "Running", price: 8299, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/310109/14/fnd/UKR/w/1000/h/1000/fmt/png", imageSource: "https://ua.puma.com/ru/foreverrun-nitro-2-running-shoes-men-310109-14.html", color: "Graphite / Volt", description: "A breathable lightweight trainer concept with a precision-knit upper, responsive cushioning and vivid trail-inspired accents.", sizes: ["7", "8", "9", "10", "11", "12"], tag: "LIGHT ON FEET", material: "Technical knit / foam" },
+  { id: "si-tee-10", name: "Studio Training Tee", family: "TRAINING / ESSENTIALS", category: "Training", price: 1899, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/524916/01/fnd/IND/fmt/png/Train-All-Day-Men%27s-Training-T-shirt", imageSource: "https://in.puma.com/in/en/pd/train-all-day-mens-training-t-shirt/524916", color: "Black / Ember", description: "A clean training layer concept with a relaxed athletic cut and subtle contrast detailing for everyday sessions.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "DAILY ROTATION", material: "Soft performance jersey" },
+  { id: "si-hoodie-11", name: "Motion Zip Hoodie", family: "TRAINING / WARM-UP", category: "Training", price: 3999, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/852587/06/mod01/fnd/IND/fmt/png/Evostripe-Full-Zip-Men%27s-Hoodie", imageSource: "https://in.puma.com/in/en/pd/evostripe-full-zip-mens-hoodie/852587", color: "Slate / Chalk", description: "A layered zip hoodie concept with dimensional panel work, an adjustable hood and a structured warm-up silhouette.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "LAYER UP", material: "Brushed knit concept" },
+  { id: "si-pant-12", name: "Warm-Up Track Pant", family: "TRAINING / MOVEMENT", category: "Training", price: 3299, image: "https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_600%2Ch_600/global/598136/01/fnd/IND/fmt/png/Knitted-Men%27s-Track-Pants", imageSource: "https://in.puma.com/in/en/pd/knitted-mens-track-pants/598136", color: "Black / Graphite", description: "A streamlined track-pant concept with articulated seams, a tapered shape and versatile training-to-street styling.", sizes: ["S", "M", "L", "XL", "XXL"], tag: "MOVEMENT FIT", material: "Lightweight stretch weave" },
 ];
+
+const imageFallbacks: Record<string, string> = {
+  "si-speedform-01": "/products/speedform-racer.svg",
+  "si-court-02": "/products/court-classic.svg",
+  "si-nitro-03": "/products/nitro-runner.svg",
+  "si-track-04": "/products/track-jacket.svg",
+  "si-velocity-05": "/products/velocity-sculpt.svg",
+  "si-terra-06": "/products/terra-trail.svg",
+  "si-courtline-07": "/products/courtline-88.svg",
+  "si-metro-08": "/products/metro-suede.svg",
+  "si-aero-09": "/products/aero-knit.svg",
+  "si-tee-10": "/products/studio-tee.svg",
+  "si-hoodie-11": "/products/motion-hoodie.svg",
+  "si-pant-12": "/products/warmup-pant.svg",
+};
 
 const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
@@ -153,8 +169,8 @@ export default function Home() {
           <div className="hero-stamp">ENGINEERED<br />TO MOVE<br /><span>OBJECT / 001</span></div>
           <div className="hero-orbit hero-orbit-one" />
           <div className="hero-orbit hero-orbit-two" />
-          <img className="hero-shoe" src="/products/hero-lab.svg" alt="Original dimensional black and red performance sneaker concept in a dark studio setting" />
-          <div className="hero-art-caption"><span>SI / 001</span><span>VELOCITY SCULPT — CARBON / SIGNAL RED</span></div>
+          <img className="hero-shoe" src="https://cdn.sanity.io/images/qa41whrn/prod/cfe1b18f37e66e717defa4cdf376e6af05a7a933-4480x4480.jpg?w=1600&auto=format" alt="PUMA Velocity NITRO 3 running shoe photographed in a dark studio; used as product-photo reference in this independent demo" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/hero-lab.svg"; }} fetchPriority="high" />
+          <div className="hero-art-caption"><span>PHOTO REF / 001</span><span>PUMA VELOCITY NITRO 3</span></div>
           <div className="hero-side-label">FORM / FUNCTION / FUTURE</div>
         </div>
         <div className="hero-bottom-note"><span>DESIGNED AS A DIGITAL OBJECT</span><span>01 — 12</span></div>
@@ -165,7 +181,7 @@ export default function Home() {
       <section className="collection-section" id="collection">
         <div className="section-heading">
           <div><p className="eyebrow">THE STRIDE EDIT / 002</p><h2>OBJECTS OF<br /><span>MOTION.</span></h2></div>
-          <div className="section-side"><p className="section-intro">Twelve original sample concepts. A study in material, proportion and performance, from everyday court forms to technical running layers.</p><div className="section-counter"><strong>12</strong><span>ORIGINAL<br />CONCEPTS</span></div></div>
+          <div className="section-side"><p className="section-intro">Twelve fictional sample concepts shown with genuine PUMA product photography as visual references. Product names, descriptions, prices and demo inventory remain synthetic.</p><div className="section-counter"><strong>12</strong><span>ORIGINAL<br />CONCEPTS</span></div></div>
         </div>
         <div className="catalog-toolbar">
           <div className="filters" aria-label="Filter by category">
@@ -187,8 +203,8 @@ export default function Home() {
               <article className="product-card" key={product.id}>
                 <button className="product-image-wrap" onClick={() => openProduct(product)} aria-label={`View ${product.name}`}>
                   <span className="product-light" />
-                  <span className="product-tag">{product.tag}</span>
-                  <img className="product-3d" src={product.image} alt={`Original dimensional render of fictional ${product.name} demo product`} loading={index > 3 ? "lazy" : "eager"} />
+                  <span className="product-tag">{product.tag}</span><span className="photo-credit">PUMA PHOTO REF</span>
+                  <img className="product-3d" src={product.image} alt={`PUMA product photograph used as a visual reference for fictional ${product.name}`} loading={index > 3 ? "lazy" : "eager"} decoding="async" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[product.id]; }} />
                   <span className="quick-view">EXPLORE OBJECT <b><ArrowIcon /></b></span>
                   <span className="product-index">{String(index + 1).padStart(2, "0")} / {String(visibleProducts.length).padStart(2, "0")}</span>
                 </button>
@@ -203,8 +219,8 @@ export default function Home() {
       </section>
 
       <section className="studio-banner">
-        <div className="studio-banner-visual"><img src="/products/velocity-sculpt.svg" alt="Original Velocity Sculpt X sneaker concept render" loading="lazy" /><span>FORM STUDY / 01</span></div>
-        <div className="studio-banner-copy"><p className="eyebrow">THE OBJECT LAB / 001</p><h2>DESIGN<br />IN EVERY<br /><em>DIMENSION.</em></h2><p>Material-inspired gradients, sculpted silhouettes and dimensional lighting bring the sample range into a more tactile digital studio.</p><a href="#collection">EXPLORE THE EDIT <ArrowIcon /></a></div>
+        <div className="studio-banner-visual"><img src="https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/311046/01/sv01/fnd/IND/fmt/png/Magnify-NITRO%E2%84%A2-3-Men%27s-Running-Shoes" alt="PUMA Magnify NITRO 3 running shoe product photograph" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/velocity-sculpt.svg"; }} /><span>PUMA PRODUCT PHOTO / 02</span></div>
+        <div className="studio-banner-copy"><p className="eyebrow">THE OBJECT LAB / 001</p><h2>DESIGN<br />IN EVERY<br /><em>DIMENSION.</em></h2><p>Genuine product photography gives each fictional concept a tangible visual reference. Open a product to visit the original PUMA listing used for its image.</p><a href="#collection">EXPLORE THE EDIT <ArrowIcon /></a></div>
       </section>
 
       <section className="manifesto">
@@ -215,7 +231,7 @@ export default function Home() {
 
       <footer className="footer">
         <div className="footer-brand"><a className="wordmark" href="#top">PUMA<span>INTELLIGENCE / STUDIO</span></a><p>INDEPENDENT PORTFOLIO DEMO / V0.2</p></div>
-        <p className="footer-note">Not affiliated with, endorsed by, or an official system of PUMA SE. Product concepts, prices, customers and inventory are fictional. All product illustrations are original demo artwork.</p>
+        <p className="footer-note">Not affiliated with, endorsed by, or an official system of PUMA SE. Product names, descriptions, prices, customers and inventory are fictional. Product photographs are loaded from PUMA-hosted public image URLs and remain the property of their respective rights holders.</p>
         <a className="back-top" href="#top">BACK TO TOP ↑</a>
       </footer>
 
@@ -225,13 +241,13 @@ export default function Home() {
         <div className="overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
           <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <button className="close-button" aria-label="Close product details" onClick={() => setSelected(null)}>×</button>
-            <div className="modal-image"><img src={selected.image} alt={selected.name} /></div>
+            <div className="modal-image"><img src={selected.image} alt={`PUMA product photo reference for ${selected.name}`} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[selected.id]; }} /></div>
             <div className="modal-info"><p className="eyebrow">{selected.family}</p><h2 id="modal-title">{selected.name}</h2><p className="modal-price">{money(selected.price)}</p><p className="modal-description">{selected.description}</p>
               <div className="spec-row"><span>MATERIAL STUDY</span><strong>{selected.material}</strong></div>
               <div className="size-heading"><span>SELECT SIZE</span><small>DEMO SIZE RUN</small></div>
               <div className="size-grid">{selected.sizes.map((size) => <button key={size} className={selectedSize === size ? "size-option selected" : "size-option"} onClick={() => setSelectedSize(size)}>{size}</button>)}</div>
               <button className="add-button" onClick={() => addToBag(selected, selectedSize)}>ADD TO DEMO BAG <ArrowIcon /></button>
-              <p className="demo-note">ILLUSTRATIVE PRODUCT / SYNTHETIC INVENTORY</p>
+              <p className="demo-note">FICTIONAL DEMO ITEM / SYNTHETIC INVENTORY / PUMA PHOTO REFERENCE</p><a className="image-source-link" href={selected.imageSource} target="_blank" rel="noreferrer">VIEW ORIGINAL PUMA PRODUCT PAGE ↗</a>
             </div>
           </section>
         </div>

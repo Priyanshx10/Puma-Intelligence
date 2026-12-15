@@ -76,10 +76,11 @@ button{color:inherit}
 .product-image-wrap{width:100%;aspect-ratio:.88;border:0;padding:0;position:relative;display:block;overflow:hidden;background:linear-gradient(145deg,#e3e1db,#f3f2ed);cursor:pointer;text-align:left;perspective:900px;isolation:isolate}
 .product-image-wrap:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 48% 47%,#ffffffa6,transparent 63%);z-index:0;transition:opacity .35s}
 .product-light{position:absolute;width:70%;height:52%;left:15%;top:22%;background:#fff;filter:blur(36px);opacity:.52;border-radius:50%;z-index:0}
-.product-3d{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transform:translateZ(0) rotateY(0) scale(1);filter:drop-shadow(0 12px 8px #0000000d);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .65s}
+.product-3d{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;padding:12px 8px;mix-blend-mode:multiply;transform:translateZ(0) rotateY(0) scale(1);filter:drop-shadow(0 12px 8px #0000000d);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .65s cubic-bezier(.2,.7,.2,1)}
 .product-image-wrap:hover .product-3d,.product-image-wrap:focus-visible .product-3d{transform:perspective(900px) rotateY(-8deg) rotateX(3deg) translate3d(0,-7px,18px) scale(1.055);filter:drop-shadow(0 25px 14px #0002)}
 .product-image-wrap:hover:before{opacity:.5}
 .product-tag{position:absolute;top:15px;left:15px;z-index:2;background:#f7f6f2eF;padding:8px 9px;font-size:6px;font-weight:700;letter-spacing:1px;backdrop-filter:blur(10px)}
+.photo-credit{position:absolute;top:15px;right:15px;z-index:2;background:#f7f6f2eF;padding:7px 8px;color:#777;font-size:5.5px;font-weight:700;letter-spacing:.9px;backdrop-filter:blur(10px)}
 .quick-view{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:15px 17px;background:#17191deF;color:white;font-size:8px;letter-spacing:1.2px;font-weight:700;transform:translateY(100%);transition:transform .25s}
 .product-image-wrap:hover .quick-view,.product-image-wrap:focus-visible .quick-view{transform:translateY(0)}
 .quick-view b{float:right;color:#ff6154;display:flex}
@@ -98,11 +99,11 @@ button{color:inherit}
 .empty-state p,.cart-empty p{font-size:10px;color:#777}
 .text-button{margin-top:15px;color:var(--red)}
 .studio-banner{display:grid;grid-template-columns:55% 45%;min-height:460px;background:#181b20;color:#fff;overflow:hidden}
-.studio-banner-visual{position:relative;min-height:460px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,#3d4653,#222832 60%,#15191f)}
+.studio-banner-visual{position:relative;min-height:460px;display:grid;place-items:center;background:linear-gradient(145deg,#e6e5df,#f5f4ef)}
 .studio-banner-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,#ffffff08 36%,transparent 37%),linear-gradient(0deg,#11151a88,transparent)}
-.studio-banner-visual img{width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;filter:drop-shadow(0 25px 22px #0008);transform:rotate(-8deg) scale(1.02);transition:transform .8s}
+.studio-banner-visual img{width:100%;height:100%;object-fit:contain;padding:25px;mix-blend-mode:multiply;filter:drop-shadow(0 25px 22px #0003);transform:rotate(-5deg) scale(1.02);transition:transform .8s}
 .studio-banner:hover .studio-banner-visual img{transform:rotate(-3deg) scale(1.08)}
-.studio-banner-visual span{position:absolute;z-index:2;left:32px;bottom:27px;font-size:7px;letter-spacing:1.7px;color:#c0c3c8}
+.studio-banner-visual span{position:absolute;z-index:2;left:32px;bottom:27px;font-size:7px;letter-spacing:1.7px;color:#6f7274}
 .studio-banner-copy{padding:72px 13% 65px 10%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .studio-banner-copy .eyebrow{color:#a4a8ad}
 .studio-banner-copy h2{font-family:var(--display);font-size:clamp(64px,7vw,100px);line-height:.72;letter-spacing:-1px;margin:0 0 22px}
@@ -125,7 +126,7 @@ button{color:inherit}
 .close-button{border:0;background:transparent;font-size:29px;line-height:1;cursor:pointer;color:#222}
 .product-modal>.close-button{position:absolute;right:16px;top:13px;z-index:3}
 .modal-image{background:#e2e0da;min-height:450px;overflow:hidden}
-.modal-image img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.modal-image img{width:100%;height:100%;object-fit:contain;padding:18px;mix-blend-mode:multiply}
 .modal-info{padding:58px 40px 35px}
 .modal-info h2{font-family:var(--display);font-size:54px;line-height:.82;margin:0 0 15px;font-weight:900}
 .modal-price{font-size:16px;font-weight:700;margin:0 0 19px}
@@ -141,6 +142,7 @@ button{color:inherit}
 .size-option.selected{border-color:#171717;background:#171717;color:white}
 .add-button{height:49px;width:100%;border:0;background:#171717;color:white;font-size:8px;font-weight:700;letter-spacing:1.2px;display:flex;justify-content:space-between;align-items:center;padding:0 17px;cursor:pointer;margin-top:22px;transition:background .2s,transform .2s}
 .demo-note{font-size:7px;letter-spacing:1px;color:#999;text-align:center;margin:13px 0 0}
+.image-source-link{display:block;width:max-content;max-width:100%;margin:11px auto 0;color:#777;font-size:7px;font-weight:700;letter-spacing:1px;text-decoration:underline;text-underline-offset:4px;text-align:center}
 .cart-overlay{display:flex;justify-content:flex-end;padding:0}
 .cart-drawer{width:min(470px,100%);height:100%;background:var(--paper);padding:34px 34px 28px;display:flex;flex-direction:column;box-shadow:-15px 0 60px #0002;position:relative}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}
@@ -154,7 +156,7 @@ button{color:inherit}
 .cart-empty .add-button{margin-top:28px}
 .cart-lines{overflow:auto;flex:1}
 .cart-line{display:grid;grid-template-columns:88px 1fr auto;gap:15px;padding:19px 0;border-bottom:1px solid #ddd}
-.cart-line>img{width:88px;height:98px;object-fit:cover;background:#e8e7e2;mix-blend-mode:multiply}
+.cart-line>img{width:88px;height:98px;object-fit:contain;padding:4px;background:#e8e7e2;mix-blend-mode:multiply}
 .cart-line-info{display:flex;flex-direction:column;gap:7px}
 .cart-line-info strong{font-size:10px}
 .cart-line-info>span{font-size:7px;color:#888;letter-spacing:.5px}

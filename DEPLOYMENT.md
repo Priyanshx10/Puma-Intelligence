@@ -26,7 +26,7 @@ A successful GitHub Actions run confirms the source build, but is not itself pro
 ## Post-deploy smoke checks
 
 - Landing page renders on desktop, tablet and mobile.
-- Hero image and all twelve product artwork assets load.
+- Hero image and all twelve remote PUMA product-reference photos load (local SVG fallbacks are available if the image CDN is unavailable).
 - Category filters, search and sorting work.
 - Product quick-view opens and size selection works.
 - Add-to-bag, quantity controls and local persistence work.

@@ -23,7 +23,7 @@ PUMA Intelligence explores how a premium sportswear storefront can connect produ
 
 - Premium editorial storefront with responsive desktop, tablet and mobile layouts.
 - Twelve fictional product concepts across Sportstyle, Running and Training.
-- Nine new original, gradient-rich SVG product renders with dimensional lighting, sculpted forms and studio backdrops.
+- Genuine PUMA product photography used as visual references for the fictional demo concepts, with source links in each product detail and original local SVG fallbacks if a remote image is unavailable.
 - Dark studio hero composition with perspective, orbit details and subtle float motion.
 - Product cards with perspective hover movement, product tags and quick-view interactions.
 - Category filters, keyword search across product/category/colour/material, and price sorting.
@@ -65,7 +65,7 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 - React 19.3.1
 - TypeScript 5.9
 - Custom responsive CSS design system and CSS 3D transforms
-- Original SVG product artwork
+- PUMA-hosted product-reference photography with original local SVG fallbacks
 - Browser localStorage for the demo bag
 
 ### Planned backend and platform
@@ -146,13 +146,13 @@ No environment variables are required for the current client-only demo. See [DEP
 ## Resume positioning
 
 **PUMA Intelligence — Independent Sportswear Commerce & Retail Operations Demo**  
-Built a premium, responsive commerce prototype with a 12-item fictional catalogue, original dimensional SVG product artwork, CSS perspective interactions, category filtering, search, sorting, variant selection and a browser-persisted demo bag. Built with Next.js, React, TypeScript and custom CSS; Java/Spring Boot/PostgreSQL are planned follow-on services, not yet implemented.
+Built a premium, responsive commerce prototype with a 12-item fictional catalogue, genuine PUMA product-reference photography with source links, CSS perspective interactions, category filtering, search, sorting, variant selection and a browser-persisted demo bag. Built with Next.js, React, TypeScript and custom CSS; Java/Spring Boot/PostgreSQL are planned follow-on services, not yet implemented.
 
 Describe this as an **independent portfolio demonstration inspired by public sportswear retail workflows**. Do not represent it as official PUMA work, employment, a PUMA client engagement or a production system used by PUMA.
 
 ## Product imagery and licensing
 
-All product artwork in this repository is original demo vector artwork created for this project. It is not official PUMA product photography and does not represent official PUMA SKUs. Do not scrape, mirror or commit proprietary retail photography without permission. Future photography must be original, appropriately licensed or explicitly permitted for the intended display and redistribution.
+The storefront loads genuine product-reference photographs from publicly accessible PUMA image CDN URLs and links each item to its source product page. The photos are not owned by this repository and remain subject to PUMA and the respective rights holders’ terms. Public accessibility does not grant reuse rights: obtain written permission or replace these references with properly licensed imagery before commercial use or redistribution. The original SVG assets remain in the repository as local fallbacks.
 
 ## License
 
