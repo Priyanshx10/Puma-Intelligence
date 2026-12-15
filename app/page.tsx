@@ -34,14 +34,18 @@ const pumaViewLabel = (view: string, index: number) => {
 
 function pumaGallery(styleCode: string, assetName: string, views: string[], market = "IND"): ProductImage[] {
   return views.map((view, index) => ({
-    src: `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_1200%2Ch_1200/global/${styleCode}/${view}/fnd/${market}/fmt/png/${assetName}`,
+    src: view === "fnd"
+      ? `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_1200%2Ch_1200/global/${styleCode}/fnd/${market}/fmt/png/${assetName}`
+      : `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_1200%2Ch_1200/global/${styleCode}/${view}/fnd/${market}/fmt/png/${assetName}`,
     label: pumaViewLabel(view, index),
   }));
 }
 
 function regionalPumaGallery(styleCode: string, views: string[]): ProductImage[] {
   return views.map((view, index) => ({
-    src: `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/${styleCode}/${view}/fnd/ZAF/w/900/h/900/fmt/png`,
+    src: view === "fnd"
+      ? `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/${styleCode}/fnd/ZAF/w/900/h/900/fmt/png`
+      : `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/${styleCode}/${view}/fnd/ZAF/w/900/h/900/fmt/png`,
     label: pumaViewLabel(view, index),
   }));
 }
