@@ -27,8 +27,10 @@ PUMA Intelligence explores how a premium sportswear storefront can connect produ
 - Dark studio hero composition with perspective, orbit details and subtle float motion.
 - Product cards with perspective hover movement, product tags and quick-view interactions.
 - Category filters, keyword search across product/category/colour/material, and price sorting.
-- Product quick-view with sizes and material-study details.
-- Demo bag with quantity adjustment, clear-bag action and browser localStorage persistence.
+- Product quick-view with size selection, source attribution and multi-angle product photography.
+- Drag-to-step 360° photo viewer with manual angle thumbnails, previous/next controls and auto-spin (a photo sequence, not a 3D mesh).
+- Demo bag with quantity adjustment, line removal, clear-bag action and browser localStorage persistence.
+- Simulated checkout review and local order confirmation; no payment, shipping or real order is created.
 - Escape-key dismissal, focus-visible states, reduced-motion support and mobile-specific layouts.
 - Explicit demo notices: no real checkout, payment, account, customer or inventory processing.
 
@@ -76,7 +78,7 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 - GitHub Actions for CI
 - Vercel for the frontend; a separate suitable host for the API and database
 
-The API and database are **not part of the current V0.2 runtime**. The current bag is browser-local and is not production commerce persistence.
+The API and database are **not part of the current V0.2 runtime**. The current bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. The 360° viewer steps through discrete product photographs; it is not a photogrammetry or WebGL 3D model.
 
 ## Architecture direction
 

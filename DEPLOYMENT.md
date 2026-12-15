@@ -28,8 +28,10 @@ A successful GitHub Actions run confirms the source build, but is not itself pro
 - Landing page renders on desktop, tablet and mobile.
 - Hero image and all twelve remote PUMA product-reference photos load (local SVG fallbacks are available if the image CDN is unavailable).
 - Category filters, search and sorting work.
-- Product quick-view opens and size selection works.
-- Add-to-bag, quantity controls and local persistence work.
+- Product quick-view opens, size selection and multi-angle thumbnails work.
+- 360° photo viewer supports drag rotation, manual stepping and auto-spin.
+- Add-to-bag, quantity controls, remove-item and local persistence work.
+- Demo checkout review and order confirmation complete without payment or shipment.
 - Refresh preserves the demo bag.
 - Escape dismisses the product and bag overlays.
 - No production payment, real personal data or real inventory is used.
