@@ -15,7 +15,7 @@
 
 ## Product vision
 
-PUMA Intelligence explores how a premium sportswear storefront can connect product discovery with the operational systems behind modern retail. The current release focuses on a polished, responsive product-discovery experience and a deterministic, understandable feature set before introducing more advanced intelligence.
+PUMA Intelligence explores how a premium sportswear storefront can connect product discovery with the operational systems behind modern retail. The current release combines a responsive commerce storefront with a Java backend foundation, PostgreSQL persistence, guarded conversational tools and a human-confirmed cart workflow. All catalogue, customer and order data remain fictional.
 
 **Current objective:** deliver a visually distinctive storefront with dimensional product artwork, a broader fictional assortment, category filters, keyword search, price sorting, product detail/size selection and a browser-persisted demo bag.
 
@@ -29,10 +29,10 @@ PUMA Intelligence explores how a premium sportswear storefront can connect produ
 - Category filters, keyword search across product/category/colour/material, and price sorting.
 - Product quick-view with size selection, Pexels photographer attribution and a clear stock-photo disclaimer.
 - Single-image product photography gallery with local SVG fallbacks; no misleading 360° or 3D product-view claims.
-- Demo bag with quantity adjustment, line removal, clear-bag action and browser localStorage persistence.
-- Simulated checkout review and local order confirmation; no payment, shipping or real order is created.
+- Browser-local demo bag plus an authenticated server cart for assistant actions approved by the user.
+- Server-side demo order API with idempotency and PENDING_CONFIRMATION state; no payment, shipment or real retail order is created.
 - Escape-key dismissal, focus-visible states, reduced-motion support and mobile-specific layouts.
-- Explicit demo notices: no real checkout, payment, account, customer or inventory processing.
+- Explicit demo notices: synthetic users, catalogue and stock; payment and shipping are not processed.
 
 ## Research-informed assortment
 
@@ -62,23 +62,21 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 
 ## Technology
 
-### Current application stack
-- Next.js 16.5.1 App Router
-- React 19.3.1
-- TypeScript 5.9
-- Custom responsive CSS design system and CSS 3D transforms
-- Pexels stock photography with original local SVG fallbacks
-- Browser localStorage for the demo bag
+### Implemented stack
+- **Frontend:** Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9, responsive custom CSS.
+- **Backend:** Java 21, Spring Boot 3.5, REST controllers, service layer, Bean Validation and Spring Security.
+- **Database:** PostgreSQL 16, Flyway migrations, JPA/JDBC, full-text search and pgvector 768-dimensional vector storage.
+- **Authentication:** BCrypt password hashing, short-lived JWTs, HttpOnly session cookies through Next.js server routes, CUSTOMER/ADMIN role enforcement.
+- **AI:** Gemini function calling for product search, details and comparisons; deterministic catalogue fallback when AI is unavailable.
+- **Streaming:** Server-Sent Events for assistant progress and final result events.
+- **Human-in-the-loop:** pending, expiring, owner-scoped approvals; assistant cart additions and demo-order creation execute only after explicit approval.
+- **RAG:** Gemini embeddings and pgvector cosine retrieval for authenticated knowledge queries; admin-only document ingestion.
+- **Search:** PostgreSQL full-text search by default; optional self-hosted OpenSearch adapter and index rebuild endpoint.
+- **Infrastructure:** Docker multi-stage images, Docker Compose profiles for PostgreSQL/Spring Boot/OpenSearch, GitHub Actions CI, Dependabot and health endpoints.
+- **Testing:** Node catalogue unit tests, Spring MVC security/controller tests and PostgreSQL migration/cart integration tests.
 
-### Planned backend and platform
-- Java 21 and Spring Boot REST API
-- PostgreSQL with Flyway migrations
-- Spring Security and server-side authorization
-- JUnit 5, Mockito, Testcontainers and Playwright
-- GitHub Actions for CI
-- Vercel for the frontend; a separate suitable host for the API and database
-
-The catalogue API is implemented but remains in-memory; PostgreSQL and the Java/Spring Boot API are not yet part of the runtime. The bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. Product imagery is illustrative stock photography, not an exact representation of the fictional product concepts.
+### Deployment status and data boundary
+The Spring Boot API and migrations are implemented, and Docker Compose can run the full local stack. Configure `COMMERCE_API_URL` to make Next.js use the Spring Boot catalogue and tool endpoints; otherwise it deliberately falls back to the in-memory catalogue. Neon, Render and Vercel still need account/project configuration before a hosted deployment can be claimed. OpenSearch is optional and intended for local Docker showcase use; PostgreSQL full-text search remains the fallback. All product, stock, account and order data are synthetic. The demo order endpoint records PENDING_CONFIRMATION only; no payment or shipment is created. Product imagery is illustrative Pexels stock photography, not exact representations of the fictional concepts.
 
 ## Architecture direction
 
@@ -113,7 +111,7 @@ See [system design](docs/architecture/system-design.md) and the [architecture de
 
 ## AI shopping assistant
 
-The floating assistant supports Gemini-powered query understanding through a server-side API route. Gemini extracts constrained catalogue filters; the server validates them and retrieves products from the synthetic catalogue. If Gemini is unavailable or not configured, the UI falls back to deterministic search. This does not yet include agentic tool calling, conversation memory, streaming, embeddings, vector search or RAG. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` as server-side environment variables; see [the assistant feature notes](docs/features/ai-shopping-assistant.md).
+The floating assistant uses Gemini function calling for allow-listed `search_products`, `get_product_details`, `compare_products` and (when signed in and populated) `search_knowledge` tools. Tool arguments are validated server-side, product facts come from the synthetic catalogue, and tool executions are audit logged. The assistant route emits SSE status/result events. AI-proposed cart and demo-order mutations require an authenticated user and an explicit approval decision; no model can silently place an order. If Gemini or the Spring Boot API is unavailable, the product finder falls back to deterministic local search. RAG uses Gemini embeddings and pgvector cosine similarity; an admin must ingest knowledge documents first. Configure `GEMINI_API_KEY`, `COMMERCE_API_URL` and optional `GEMINI_MODEL` as server-side environment variables.
 
 ## Local development
 
@@ -145,16 +143,16 @@ Set `GEMINI_API_KEY` only if your Google AI Studio project is eligible for free-
 
 ## Roadmap
 
-1. **Implemented — Storefront:** responsive Next.js/React/TypeScript storefront, filtering, search, sorting, quick-view and local demo bag.
-2. **Implemented — Photography:** free-to-use Pexels stock photos, photographer/source links, honest stock-photo labeling and local SVG fallbacks.
-3. **Implemented — Catalogue API:** validated `GET /api/catalog` endpoint backed by a synthetic in-memory catalogue.
-4. **Implemented — AI query understanding:** optional Gemini integration with structured filters and deterministic fallback.
-5. **Implemented — Delivery foundation:** GitHub Actions tests/type-check/Docker build, production Dockerfile, Compose workflow, health endpoint and baseline security headers.
-6. **Next — Java backend:** Java 21 + Spring Boot modular monolith with REST APIs, validation, domain services and OpenAPI.
-7. **Next — Persistence:** Neon PostgreSQL Free, Flyway migrations, repository layer and integration tests.
-8. **Next — Commerce:** persistent cart, inventory, idempotent orders and admin operations.
-9. **Next — Conversational commerce:** AI SDK, catalogue tool calling, human confirmation, SSE streaming and audit-friendly tool execution.
-10. **Next — Search and RAG:** PostgreSQL full-text search first, then pgvector-based retrieval if it adds measurable value; OpenSearch only if justified.
+1. **Implemented — Storefront and photography:** responsive React/TypeScript storefront, Pexels photo attribution, local fallbacks and product discovery.
+2. **Implemented — Java backend:** Spring Boot REST API, catalogue, JWT auth, BCrypt, CUSTOMER/ADMIN RBAC and health endpoints.
+3. **Implemented — PostgreSQL:** Flyway schema and seed migrations, product variants, inventory, carts, orders, approvals and audit tables.
+4. **Implemented — Conversational tools:** Gemini function calling for product search/details/comparison, optional Spring Boot execution and deterministic fallback.
+5. **Implemented — Streaming and HITL:** SSE assistant status/result events, HttpOnly session cookie, pending approval lifecycle and explicit cart/order approval.
+6. **Implemented — Search and RAG:** PostgreSQL full-text search, pgvector schema, Gemini embedding service and admin ingestion; optional OpenSearch adapter.
+7. **Implemented — Delivery and quality:** Docker/Compose, GitHub Actions, Java and Node tests, database integration checks, Dependabot.
+8. **Next — Hardening:** rate limiting, request tracing, structured logs, Playwright browser tests, load tests and stronger observability.
+9. **Next — Deployment:** configure Neon, Render and Vercel free-tier projects, secrets and CORS; verify hosted end-to-end flows.
+10. **Future:** evaluate streaming token UX, richer product recommendation evaluation and OpenSearch only if measured relevance/scale justifies it.
 
 ## PUMA role alignment
 
