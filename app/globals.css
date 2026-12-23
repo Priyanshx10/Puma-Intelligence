@@ -292,3 +292,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .assistant-disclaimer{text-align:center;margin:9px 8px 11px;color:#999;font-size:5.5px;letter-spacing:.7px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:600px){.assistant-widget{right:12px;bottom:14px}.assistant-launcher{height:48px;padding:0 15px}.assistant-panel{right:0;bottom:60px;height:min(620px,calc(100dvh - 92px))}}
+
+.assistant-mode-label{display:block;margin:0 0 5px 2px;color:#999;font-size:6px;font-weight:700;letter-spacing:1px}
