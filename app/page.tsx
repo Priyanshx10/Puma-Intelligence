@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ShoppingAssistant from "@/components/ShoppingAssistant";
+import AccountPanel from "@/components/AccountPanel";
 import { productMedia } from "@/lib/product-media";
 
 type Category = "All" | "Sportstyle" | "Running" | "Training";
@@ -181,6 +182,7 @@ export default function Home() {
           <a href="#collection" onClick={() => setCategory("Training")}>TRAINING</a>
         </nav>
         <div className="header-actions">
+          <AccountPanel />
           <button className="icon-button" aria-label="Focus product search" onClick={() => document.getElementById("product-search")?.focus()}><SearchIcon /></button>
           <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Open bag with ${cartCount} items`}><BagIcon /><span>BAG</span><b>{cartCount}</b></button>
         </div>
