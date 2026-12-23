@@ -1,14 +1,15 @@
 import { POST as runAssistant } from "../route";
+import { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const clonedRequest = request.clone();
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(encoder.encode('event: status\ndata: {"status":"searching"}\n\n'));
-      void runAssistant(clonedRequest).then(async response => {
+      void runAssistant(clonedRequest as NextRequest).then(async response => {
         const payload = await response.text();
         const event = response.ok ? "result" : "error";
         controller.enqueue(encoder.encode(`event: ${event}\ndata: ${payload}\n\n`));
