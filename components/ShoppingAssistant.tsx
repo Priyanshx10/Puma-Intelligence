@@ -8,7 +8,7 @@ type Product = {
 };
 type ChatMessage = {
   id: number; role: "assistant" | "user"; text: string;
-  products?: Product[]; mode?: "ai" | "rules";
+  products?: Product[]; mode?: "ai" | "agent" | "rules";
 };
 
 const suggestions = [
@@ -70,13 +70,30 @@ export default function ShoppingAssistant() {
     try {
       let result: { text: string; products: Product[]; mode: "ai" | "rules" };
       try {
-        const response = await fetch("/api/assistant", {
+        const response = await fetch("/api/assistant/stream", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ prompt }),
         });
-        if (response.ok) {
-          const payload = await response.json() as { reply: string; data: Product[] };
-          result = { text: payload.reply, products: payload.data ?? [], mode: "ai" };
+        if (response.ok && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let payload: { reply: string; data: Product[]; mode?: string } | null = null;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split("\\n\\n");
+            buffer = events.pop() ?? "";
+            for (const eventBlock of events) {
+              const eventName = eventBlock.match(/^event: (.+)$/m)?.[1];
+              const dataLine = eventBlock.match(/^data: (.+)$/m)?.[1];
+              if (eventName === "result" && dataLine) payload = JSON.parse(dataLine);
+              if (eventName === "error" && dataLine) throw new Error("AI assistant unavailable");
+            }
+          }
+          if (!payload) throw new Error("No assistant response received");
+          result = { text: payload.reply, products: payload.data ?? [], mode: payload.mode === "agent" ? "agent" : "ai" };
         } else {
           result = await searchWithRules(prompt);
         }
@@ -122,7 +139,7 @@ export default function ShoppingAssistant() {
           <div className="assistant-messages" aria-live="polite" aria-relevant="additions">
             {messages.map((message) => (
               <article className={message.role === "user" ? "assistant-message user-message" : "assistant-message"} key={message.id}>
-                {message.mode && <span className="assistant-mode-label">{message.mode === "ai" ? "GEMINI AI" : "RULE-BASED FALLBACK"}</span>}
+                {message.mode && <span className="assistant-mode-label">{message.mode === "agent" ? "GEMINI FUNCTION CALLING" : message.mode === "ai" ? "GEMINI AI" : "RULE-BASED FALLBACK"}</span>}
                 <p>{message.text}</p>
                 {message.products && message.products.length > 0 && (
                   <div className="assistant-product-list">
