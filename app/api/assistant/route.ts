@@ -8,6 +8,7 @@ const functions = [
   { name: "search_products", description: "Search the fictional sportswear catalogue. Use this when the user asks to find or recommend products.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Product, color or material keywords." }, category: { type: "STRING", enum: ["All", "Sportstyle", "Running", "Training"] }, maxPrice: { type: "INTEGER", nullable: true }, size: { type: "STRING" } }, required: ["query", "category", "maxPrice", "size"] } },
   { name: "get_product_details", description: "Retrieve the detail for one product by slug.", parameters: { type: "OBJECT", properties: { slug: { type: "STRING" } }, required: ["slug"] } },
   { name: "compare_products", description: "Compare two to four products by their slugs.", parameters: { type: "OBJECT", properties: { slugs: { type: "ARRAY", items: { type: "STRING" } } }, required: ["slugs"] } },
+  { name: "search_knowledge", description: "Retrieve relevant sizing, product-care or store-policy knowledge.", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } }, required: ["query"] } },
 ];
 
 type Product = (typeof catalogProducts)[number];
@@ -21,11 +22,11 @@ function localProductsBySlugs(slugs: string[]) {
   return catalogProducts.filter(product => slugs.includes(product.id) || slugs.includes(product.name.toLowerCase().replaceAll(" ", "-")));
 }
 
-async function callCommerceBackend(name: string, args: Record<string, unknown>): Promise<ToolResult | null> {
+async function callCommerceBackend(name: string, args: Record<string, unknown>, sessionToken?: string): Promise<ToolResult | null> {
   const baseUrl = process.env.COMMERCE_API_URL;
   if (!baseUrl) return null;
   try {
-    let backendArgs = args;
+    if (name === "search_knowledge") {\n      if (!sessionToken) return null;\n      const response = await fetch(new URL("/api/v1/knowledge/search", baseUrl), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + sessionToken }, body: JSON.stringify({ query: typeof args.query === "string" ? args.query.slice(0, 500) : "", topK: 4 }), signal: AbortSignal.timeout(6000) });\n      if (!response.ok) return null;\n      const knowledge = await response.json();\n      return { products: [], summary: JSON.stringify(knowledge) };\n    }\n    let backendArgs = args;
     if (name === "get_product_details" && typeof args.slug === "string") {
       const local = catalogProducts.find(p => p.id === args.slug || p.name.toLowerCase().replaceAll(" ", "-") === args.slug);
       backendArgs = { slug: local ? local.name.toLowerCase().replaceAll(" ", "-") : args.slug };
@@ -70,7 +71,7 @@ async function executeTool(name: string, args: Record<string, unknown>): Promise
     const products = product ? [product] : [];
     return { products, summary: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, description: p.description, price: p.price, sizes: p.sizes }))) };
   }
-  if (name === "compare_products") {
+  if (name === "search_knowledge") return { products: [], summary: "Knowledge retrieval is unavailable without a signed-in session and configured backend." };\n  if (name === "compare_products") {
     const slugs = Array.isArray(args.slugs) && args.slugs.length >= 2 && args.slugs.length <= 4 && args.slugs.every(v => typeof v === "string") ? args.slugs as string[] : [];
     const products = localProductsBySlugs(slugs);
     return { products, summary: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, category: p.category, price: p.price, material: p.material }))) };
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const contents: unknown[] = [{ role: "user", parts: [{ text: prompt }] }];
+    const contents: unknown[] = [{ role: "user", parts: [{ text: prompt }] }];\n    const sessionToken = request.cookies.get("puma_session")?.value;
     const allProducts = new Map<string, Product>();
     let finalText = "";
     let toolCalls = 0;
@@ -124,7 +125,7 @@ export async function POST(request: NextRequest) {
       const calls = parts.flatMap(part => part.functionCall ? [part.functionCall] : []);
       for (const call of calls) {
         if (toolCalls >= 3) break;
-        const result = await executeTool(call.name, call.args ?? {});
+        const result = await executeTool(call.name, call.args ?? {}, sessionToken);
         result.products.forEach(product => allProducts.set(product.id, product));
         contents.push({ role: "user", parts: [{ functionResponse: { name: call.name, response: { result: result.summary } } }] });
         toolCalls++;
