@@ -56,6 +56,7 @@ export default function ShoppingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [approvalByProduct, setApprovalByProduct] = useState<Record<string, { id?: string; status: string; error?: string }>>({});
   const [messages, setMessages] = useState<ChatMessage[]>([{
     id: 1, role: "assistant",
     text: "I can help you explore the PUMA Intelligence demo catalogue. Tell me what you need, your budget or preferred size, and I’ll find matching pieces.",
@@ -115,6 +116,40 @@ export default function ShoppingAssistant() {
     }
   }
 
+  async function requestCartApproval(product: Product) {
+    setApprovalByProduct(current => ({ ...current, [product.id]: { status: "CREATING" } }));
+    try {
+      const response = await fetch("/api/assistant/approvals", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ actionType: "ADD_TO_CART", payload: {
+          slug: product.name.toLowerCase().replaceAll(" ", "-"), size: product.sizes[0], quantity: 1,
+        } }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Sign in to request a cart action.");
+      setApprovalByProduct(current => ({ ...current, [product.id]: { id: payload.id, status: payload.status } }));
+    } catch (error) {
+      setApprovalByProduct(current => ({ ...current, [product.id]: { status: "ERROR", error: error instanceof Error ? error.message : "Approval request failed." } }));
+    }
+  }
+
+  async function decideCartApproval(product: Product, approved: boolean) {
+    const approval = approvalByProduct[product.id];
+    if (!approval?.id) return;
+    setApprovalByProduct(current => ({ ...current, [product.id]: { ...approval, status: "PROCESSING" } }));
+    try {
+      const response = await fetch(`/api/assistant/approvals/${approval.id}/decision`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Could not process approval.");
+      setApprovalByProduct(current => ({ ...current, [product.id]: { ...approval, status: payload.status } }));
+    } catch (error) {
+      setApprovalByProduct(current => ({ ...current, [product.id]: { ...approval, status: "ERROR", error: error instanceof Error ? error.message : "Approval failed." } }));
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendMessage();
@@ -153,6 +188,14 @@ export default function ShoppingAssistant() {
                         <h4>{product.name}</h4>
                         <p>{product.color} · Sizes {product.sizes.join(", ")}</p><p className="assistant-photo-credit">Photo: {product.photographer}</p>
                         <div className="assistant-product-links"><a href="#collection" onClick={() => setIsOpen(false)}>VIEW IN COLLECTION ↗</a><a href={product.imageSource} target="_blank" rel="noopener noreferrer">PHOTO SOURCE ↗</a></div>
+                        <div className="assistant-approval">
+                          {!approvalByProduct[product.id] && <button type="button" onClick={() => void requestCartApproval(product)}>REQUEST ADD · SIZE {product.sizes[0]}</button>}
+                          {approvalByProduct[product.id]?.status === "PENDING" && <><span>CONFIRM ADD TO YOUR SERVER CART · SIZE {product.sizes[0]}</span><button type="button" onClick={() => void decideCartApproval(product, true)}>APPROVE ADD</button><button type="button" onClick={() => void decideCartApproval(product, false)}>REJECT</button></>}
+                          {approvalByProduct[product.id]?.status === "APPROVED" && <span className="approval-success">APPROVED · ADDED TO SERVER CART</span>}
+                          {["CREATING", "PROCESSING"].includes(approvalByProduct[product.id]?.status ?? "") && <span>PROCESSING…</span>}
+                          {approvalByProduct[product.id]?.status === "REJECTED" && <span>REQUEST REJECTED</span>}
+                          {approvalByProduct[product.id]?.error && <span className="approval-error">{approvalByProduct[product.id].error}</span>}
+                        </div>
                       </div>
                     ))}
                   </div>
