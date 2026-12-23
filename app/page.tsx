@@ -260,7 +260,7 @@ export default function Home() {
       </section>
 
       <footer className="footer">
-        <div className="footer-brand"><a className="wordmark" href="#top">PUMA<span>INTELLIGENCE / STUDIO</span></a><p>INDEPENDENT PORTFOLIO DEMO / V0.2</p></div>
+        <div className="footer-brand"><a className="wordmark" href="#top">PUMA<span>INTELLIGENCE / STUDIO</span></a><p>INDEPENDENT PORTFOLIO DEMO / V0.3</p></div>
         <p className="footer-note">Not affiliated with, endorsed by, or an official system of PUMA SE. Product names, descriptions, prices, customers and inventory are fictional. Illustrative product and lifestyle photos are sourced from Pexels under the Pexels License; they do not depict official PUMA products or imply endorsement. See each product for its photographer and source.</p>
         <a className="back-top" href="#top">BACK TO TOP ↑</a>
       </footer>
