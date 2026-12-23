@@ -1,3 +1,5 @@
+import { productMedia } from "@/lib/product-media";
+
 export type CatalogCategory = "Sportstyle" | "Running" | "Training";
 
 export type CatalogProduct = {
@@ -11,6 +13,9 @@ export type CatalogProduct = {
   sizes: string[];
   material: string;
   tags: string[];
+  image: string;
+  imageSource: string;
+  photographer: string;
 };
 
 /**
@@ -18,7 +23,7 @@ export type CatalogProduct = {
  * Keep prices and product claims aligned with the UI catalogue in app/page.tsx.
  * All entries are synthetic portfolio-demo data, not live PUMA inventory.
  */
-export const catalogProducts: CatalogProduct[] = [
+const catalogProductData: Omit<CatalogProduct, "image" | "imageSource" | "photographer">[] = [
   { id: "si-speedform-01", name: "Speedform Racer", family: "ARCHIVE / MOTORSPORT", category: "Sportstyle", price: 6499, color: "Black / Signal Red", description: "Low-profile motorsport-inspired everyday sneaker concept.", sizes: ["7", "8", "9", "10", "11"], material: "Sculpted synthetic upper", tags: ["sneakers", "casual", "motorsport", "black"] },
   { id: "si-court-02", name: "Court Classic 82", family: "TERRACE / HERITAGE", category: "Sportstyle", price: 5299, color: "Warm White / Navy", description: "Clean court-inspired everyday sneaker concept.", sizes: ["6", "7", "8", "9", "10", "11"], material: "Soft-touch court upper", tags: ["sneakers", "casual", "court", "white", "heritage"] },
   { id: "si-nitro-03", name: "Velocity Form 4", family: "RUNNING / DAILY TRAINER", category: "Running", price: 8999, color: "Charcoal / Signal Blue", description: "Cushioned daily trainer concept with engineered mesh and sculpted midsole.", sizes: ["7", "8", "9", "10", "11", "12"], material: "Engineered mesh / foam", tags: ["running", "daily trainer", "cushioning", "blue"] },
@@ -32,6 +37,13 @@ export const catalogProducts: CatalogProduct[] = [
   { id: "si-hoodie-11", name: "Motion Zip Hoodie", family: "TRAINING / WARM-UP", category: "Training", price: 3999, color: "Slate / Chalk", description: "Zip hoodie concept with dimensional panels and adjustable hood.", sizes: ["S", "M", "L", "XL", "XXL"], material: "Brushed knit concept", tags: ["hoodie", "training", "warm-up", "zip"] },
   { id: "si-pant-12", name: "Warm-Up Track Pant", family: "TRAINING / MOVEMENT", category: "Training", price: 3299, color: "Black / Graphite", description: "Streamlined track-pant concept with articulated seams and tapered shape.", sizes: ["S", "M", "L", "XL", "XXL"], material: "Lightweight stretch weave", tags: ["pants", "track pant", "training", "black"] },
 ];
+
+export const catalogProducts: CatalogProduct[] = catalogProductData.map((product) => ({
+  ...product,
+  image: productMedia[product.id].src,
+  imageSource: productMedia[product.id].source,
+  photographer: productMedia[product.id].photographer,
+}));
 
 export function searchCatalog(filters: {
   query?: string;
