@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RestController
 @RequestMapping("/api/v1/assistant/approvals")
 public class AssistantApprovalController {
-    private static final Set<String> ALLOWED_ACTIONS = Set.of("ADD_TO_CART", "UPDATE_CART", "PLACE_ORDER");
+    private static final Set<String> ALLOWED_ACTIONS = Set.of("ADD_TO_CART", "PLACE_ORDER");
     private final AssistantApprovalRepository approvals;
     private final ObjectMapper objectMapper;
     private final com.pumaintelligence.commerce.cart.CartService carts;
