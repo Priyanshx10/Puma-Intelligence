@@ -1,4 +1,4 @@
-import { productMedia } from "@/lib/product-media";
+import { productMedia } from "./product-media.ts";
 
 export type CatalogCategory = "Sportstyle" | "Running" | "Training";
 
