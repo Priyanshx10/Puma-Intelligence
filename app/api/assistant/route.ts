@@ -51,11 +51,11 @@ export async function POST(request: NextRequest) {
           "Return a short friendly reply saying you are searching the fictional demo catalogue; do not claim you already found products.",
           "Use All for no category, null for no budget, and empty string for no size.",
           "The query field contains useful product, color, or material keywords only.",
-        ].join(" ")] }] },
+        ].join(" ") }] },
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0.1,
-          maxOutputTokens: 256,
+          maxOutputTokens: 512,
           responseMimeType: "application/json",
           responseSchema: {
             type: "OBJECT",
