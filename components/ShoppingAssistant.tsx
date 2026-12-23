@@ -68,7 +68,7 @@ export default function ShoppingAssistant() {
     setInput("");
     setLoading(true);
     try {
-      let result: { text: string; products: Product[]; mode: "ai" | "rules" };
+      let result: { text: string; products: Product[]; mode: "ai" | "agent" | "rules" };
       try {
         const response = await fetch("/api/assistant/stream", {
           method: "POST", headers: { "Content-Type": "application/json" },
