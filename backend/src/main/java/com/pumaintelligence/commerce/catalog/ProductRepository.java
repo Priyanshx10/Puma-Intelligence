@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
+    java.util.Optional<ProductEntity> findBySlug(String slug);
     List<ProductEntity> findTop50ByActiveTrueAndCategoryIgnoreCaseAndPriceLessThanEqualOrderByPriceAsc(
         String category, BigDecimal maxPrice);
     List<ProductEntity> findTop50ByActiveTrueAndCategoryIgnoreCaseOrderByNameAsc(String category);
