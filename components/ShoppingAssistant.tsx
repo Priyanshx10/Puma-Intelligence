@@ -189,7 +189,7 @@ export default function ShoppingAssistant() {
                         <p>{product.color} · Sizes {product.sizes.join(", ")}</p><p className="assistant-photo-credit">Photo: {product.photographer}</p>
                         <div className="assistant-product-links"><a href="#collection" onClick={() => setIsOpen(false)}>VIEW IN COLLECTION ↗</a><a href={product.imageSource} target="_blank" rel="noopener noreferrer">PHOTO SOURCE ↗</a></div>
                         <div className="assistant-approval">
-                          {!approvalByProduct[product.id] && <button type="button" onClick={() => void requestCartApproval(product)}>REQUEST ADD · SIZE {product.sizes[0]}</button>}
+                          {(!approvalByProduct[product.id] || ["ERROR", "REJECTED", "EXPIRED"].includes(approvalByProduct[product.id].status)) && <button type="button" onClick={() => void requestCartApproval(product)}>REQUEST ADD · SIZE {product.sizes[0]}</button>}
                           {approvalByProduct[product.id]?.status === "PENDING" && <><span>CONFIRM ADD TO YOUR SERVER CART · SIZE {product.sizes[0]}</span><button type="button" onClick={() => void decideCartApproval(product, true)}>APPROVE ADD</button><button type="button" onClick={() => void decideCartApproval(product, false)}>REJECT</button></>}
                           {approvalByProduct[product.id]?.status === "APPROVED" && <span className="approval-success">APPROVED · ADDED TO SERVER CART</span>}
                           {["CREATING", "PROCESSING"].includes(approvalByProduct[product.id]?.status ?? "") && <span>PROCESSING…</span>}
