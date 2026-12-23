@@ -156,6 +156,10 @@ Set `GEMINI_API_KEY` only if your Google AI Studio project is eligible for free-
 9. **Next — Conversational commerce:** AI SDK, catalogue tool calling, human confirmation, SSE streaming and audit-friendly tool execution.
 10. **Next — Search and RAG:** PostgreSQL full-text search first, then pgvector-based retrieval if it adds measurable value; OpenSearch only if justified.
 
+## PUMA role alignment
+
+See [the PUMA Full Stack Software Engineer role-alignment assessment](docs/portfolio/puma-role-alignment.md) for a requirement-by-requirement status, honest interview narrative and prioritized implementation roadmap.
+
 ## Resume positioning
 
 **PUMA Intelligence — Independent Sportswear Commerce & Retail Operations Demo**  
