@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
+import ShoppingAssistant from "@/components/ShoppingAssistant";
 
 type Category = "All" | "Sportstyle" | "Running" | "Training";
 type ProductImage = { src: string; label: string };
@@ -465,6 +466,7 @@ export default function Home() {
           </aside>
         </div>
       )}
+      <ShoppingAssistant />
       {notice && <div className="toast" role="status">{notice}</div>}
     </main>
   );
