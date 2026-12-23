@@ -291,7 +291,7 @@ export default function Home() {
               <div className="size-heading"><span>SELECT SIZE</span><small>DEMO SIZE RUN</small></div>
               <div className="size-grid">{selected.sizes.map((size) => <button key={size} className={selectedSize === size ? "size-option selected" : "size-option"} onClick={() => setSelectedSize(size)}>{size}</button>)}</div>
               <button className="add-button" onClick={() => addToBag(selected, selectedSize)}>ADD TO DEMO BAG <ArrowIcon /></button>
-              <p className="demo-note">FICTIONAL DEMO ITEM / SYNTHETIC INVENTORY / STOCK PHOTO</p><a className="image-source-link" href={selected.imageSource} target="_blank" rel="noopener noreferrer">VIEW PHOTO SOURCE ↗</a>
+              <p className="demo-note">FICTIONAL DEMO ITEM / SYNTHETIC INVENTORY / STOCK PHOTO</p><a className="image-source-link" href={selected.imageSource} target="_blank" rel="noopener noreferrer">PHOTO BY {productMedia[selected.id]?.photographer ?? "PEXELS CONTRIBUTOR"} · VIEW SOURCE ↗</a>
             </div>
           </section>
         </div>
