@@ -200,7 +200,7 @@ export default function Home() {
           <div className="hero-orbit hero-orbit-one" />
           <div className="hero-orbit hero-orbit-two" />
           <img className="hero-shoe" src="https://images.pexels.com/photos/20085706/pexels-photo-20085706.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Athlete in sportswear on a running track; illustrative Pexels stock photograph" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/hero-lab.svg"; }} fetchPriority="high" />
-          <div className="hero-art-caption"><span>PEXELS STOCK PHOTO / 001</span><span>RUN / MOVE / REPEAT</span></div>
+          <div className="hero-art-caption"><a href="https://www.pexels.com/photo/athlete-on-the-track-20085706/" target="_blank" rel="noopener noreferrer"><span>PHOTO BY ISRAEL TORRES / PEXELS ↗</span></a><span>RUN / MOVE / REPEAT</span></div>
           <div className="hero-side-label">FORM / FUNCTION / FUTURE</div>
         </div>
         <div className="hero-bottom-note"><span>DESIGNED AS A DIGITAL OBJECT</span><span>01 — 12</span></div>
@@ -249,7 +249,7 @@ export default function Home() {
       </section>
 
       <section className="studio-banner">
-        <div className="studio-banner-visual"><img src="https://images.pexels.com/photos/3888343/pexels-photo-3888343.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Athlete training on a treadmill in a modern gym; illustrative Pexels stock photograph" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/velocity-sculpt.svg"; }} /><span>PEXELS STOCK PHOTO / 02</span></div>
+        <div className="studio-banner-visual"><img src="https://images.pexels.com/photos/3888343/pexels-photo-3888343.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Athlete training on a treadmill in a modern gym; illustrative Pexels stock photograph" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/velocity-sculpt.svg"; }} /><a href="https://www.pexels.com/photo/strong-sportsman-using-treadmill-for-cardio-workout-in-gym-3888343/" target="_blank" rel="noopener noreferrer"><span>PHOTO BY ANDREA PIACQUADIO / PEXELS ↗</span></a></div>
         <div className="studio-banner-copy"><p className="eyebrow">THE OBJECT LAB / 001</p><h2>DESIGN<br />IN EVERY<br /><em>DIMENSION.</em></h2><p>Licensed stock photography gives each fictional concept a visual reference. Product specifications, names and prices are synthetic and are not official PUMA merchandise.</p><a href="#collection">EXPLORE THE EDIT <ArrowIcon /></a></div>
       </section>
 
