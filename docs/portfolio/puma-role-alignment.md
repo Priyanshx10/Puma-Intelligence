@@ -1,6 +1,6 @@
 # PUMA Full Stack Software Engineer — portfolio alignment
 
-This project is an independent portfolio demonstration inspired by public sportswear commerce workflows. It is not affiliated with PUMA and must never be presented as PUMA employment, client work or an internal PUMA system.
+This is an independent portfolio demonstration inspired by public sportswear commerce workflows. It is not affiliated with PUMA and must not be presented as PUMA employment, client work or an internal PUMA system.
 
 ## Role alignment
 
@@ -8,68 +8,49 @@ This project is an independent portfolio demonstration inspired by public sports
 |---|---|---|
 | React, TypeScript, JavaScript | Next.js App Router, React components, TypeScript | Implemented |
 | Responsive and accessible frontend | Responsive storefront, keyboard handling, focus states, reduced-motion support | Implemented; expand automated accessibility coverage |
-| Reusable UI / design systems | Shared CSS tokens and repeated UI patterns | Partial; extract tested reusable components |
-| REST APIs | `GET /api/catalog`, `POST /api/assistant`, `GET /api/health` | Implemented with in-memory data |
-| Backend Java / Spring Boot | Not yet present | Gap |
-| PostgreSQL / relational persistence | Not yet connected | Gap |
-| AI-powered conversational UX | Gemini structured query extraction with deterministic fallback | Partial |
-| Agentic tool calling / human-in-the-loop | Not yet implemented | Gap |
-| Streaming / SSE | Not yet implemented | Gap |
-| RAG / vector search | Not yet implemented | Gap |
-| OpenSearch / Elasticsearch | Not yet implemented | Gap |
-| Docker | Multi-stage production Dockerfile and Compose workflow | Implemented |
-| CI/CD | GitHub Actions tests, type-check and Docker build; Dependabot | Implemented |
-| Automated testing | Seven catalogue unit tests | Partial; add API integration and browser e2e tests |
-| Cloud deployment | Vercel Hobby is the target; repository is not linked to the connected Vercel project | Not verified |
-| Security / operations | Server-only Gemini key, input validation, baseline security headers, health endpoint | Partial; add auth/RBAC, rate limiting, audit logs and observability |
+| Reusable UI / design systems | Shared CSS tokens, reusable assistant/account components | Partial |
+| REST API development | Next.js Route Handlers and Spring Boot REST endpoints | Implemented |
+| Java / Spring Boot | Java 21, Spring Boot 3.5, controllers, services, validation | Implemented foundation |
+| PostgreSQL / relational persistence | PostgreSQL, Flyway, JPA/JDBC, product variants, inventory, cart, orders | Implemented foundation; hosted Neon not configured |
+| AI conversational UX | Gemini function calling for product search/details/compare | Implemented; live provider calls require key |
+| Agentic tool calling | Allow-listed read-only tools, validated args, bounded tool loop and audit table | Implemented |
+| Streaming interactions | SSE status/result events consumed by the assistant UI | Implemented; not token-by-token streaming |
+| Human-in-the-loop | Owner-scoped expiring approval requests; explicit confirmation gates cart/order mutations | Implemented |
+| RAG / pgvector | Gemini embeddings, 768-dim pgvector chunks and cosine retrieval; admin-only ingestion | Implemented foundation; requires API key and knowledge ingestion |
+| OpenSearch / Elasticsearch | Optional OpenSearch adapter, admin index rebuild, PostgreSQL full-text fallback | Implemented optional integration; local Docker showcase only |
+| Docker | Multi-stage Next.js and Spring Boot images; Compose profiles | Implemented |
+| CI/CD | GitHub Actions for Node and Java checks, database-backed integration test; Dependabot | Implemented; latest run must be green before release |
+| Automated testing | 7 Node catalogue tests, Spring MVC/security tests, PostgreSQL integration test | Implemented foundation; Playwright and load tests remain |
+| Authentication / RBAC | BCrypt, JWT, HttpOnly cookie proxy, CUSTOMER/ADMIN authorities | Implemented foundation; add rate limiting and recovery flows |
+| Cloud deployment | Vercel/Render/Neon free-tier topology documented | Not yet verified; provider projects and secrets must be configured |
+| Security / operations | Validation, JWT, role checks, approval ownership/expiry, security headers, health endpoint | Partial; add rate limiting, tracing, structured logs and monitoring |
 
 ## Technology currently implemented
 
-- Next.js 16 App Router
-- React 19
-- TypeScript 5.9
-- Node.js 22 runtime
-- Next.js Route Handlers
-- Google Gemini REST API (optional; server-side key)
-- Synthetic in-memory catalogue
-- Pexels stock photography with source and photographer metadata
-- Browser `localStorage` demo bag
-- Node.js native test runner
-- TypeScript compiler checks
-- GitHub Actions
-- Docker and Docker Compose
+- **Frontend:** Next.js 16, React 19, TypeScript 5.9, custom CSS.
+- **Backend:** Java 21, Spring Boot 3.5, Spring MVC, Spring Security, JPA/JDBC.
+- **Database:** PostgreSQL 16, Flyway, full-text search, pgvector.
+- **Authentication:** BCrypt, JWT access tokens, HttpOnly cookies, CUSTOMER/ADMIN RBAC.
+- **AI:** Gemini REST function calling, product search/detail/compare tools, deterministic fallback.
+- **Streaming and approval:** SSE status/result events, human-confirmed cart/order action workflow.
+- **RAG:** Gemini embedding endpoint, 768-dimensional vector storage and cosine retrieval.
+- **Search:** PostgreSQL full-text default, optional OpenSearch.
+- **Infrastructure:** Docker, Compose, GitHub Actions, Dependabot.
+- **Testing:** Node test runner, JUnit 5, Spring MVC tests and PostgreSQL integration test.
 
-## Prioritized engineering roadmap
+## Remaining engineering work
 
-### Priority 1 — Java backend and persistence
-
-1. Add a Java 21 / Spring Boot modular monolith.
-2. Implement catalogue, product variants and inventory REST APIs.
-3. Add Neon PostgreSQL and Flyway migrations.
-4. Add validation, exception mapping, OpenAPI and repository/service separation.
-5. Add JUnit 5, Mockito and Testcontainers tests.
-6. Migrate the Next.js catalogue client to the Spring Boot API while preserving the storefront.
-
-### Priority 2 — Conversational commerce
-
-1. Introduce Vercel AI SDK or a provider-neutral adapter.
-2. Add safe tools: product search, product details, comparison and availability lookup.
-3. Validate all tool arguments server-side.
-4. Add explicit user confirmation before cart or order mutations.
-5. Add SSE streaming and tool-progress events.
-6. Add a trace ID and audit record for each tool execution.
-
-### Priority 3 — production engineering
-
-1. Add authentication and RBAC.
-2. Add API rate limits, request correlation IDs and structured logs.
-3. Add Playwright browser tests and API integration tests.
-4. Add metrics and error monitoring with free/self-hosted options where practical.
-5. Add PostgreSQL full-text search; evaluate pgvector/RAG only with a measurable retrieval-quality test.
-6. Evaluate OpenSearch only when catalogue scale or relevance requirements justify another service.
+1. Add request rate limiting, account lockout and password reset flows.
+2. Add request IDs, structured logs, traces and actionable metrics.
+3. Add Playwright end-to-end tests and accessibility checks.
+4. Configure Neon, Render and Vercel free-tier projects; test hosted cold starts and connection limits.
+5. Add a curated knowledge corpus and retrieval evaluation dataset for RAG.
+6. Add token-level streaming if needed; current SSE sends progress and final result events.
+7. Add OpenSearch relevance tests and keep it disabled unless it improves measured results.
+8. Add production-grade stock reservation expiry and order cancellation before presenting the order workflow as real commerce.
 
 ## Honest interview narrative
 
-> I built an independent sportswear commerce prototype with a responsive React/TypeScript storefront, catalogue REST API, optional Gemini-based natural-language filter extraction, product discovery, and a local demo cart. I containerized the Next.js app, added a health endpoint and security headers, and set up GitHub Actions to run unit tests, TypeScript checks and a production Docker build. My next milestone is moving catalogue and commerce business logic into a Java/Spring Boot modular monolith backed by PostgreSQL.
+> I built an independent sportswear commerce demo with a responsive Next.js/React/TypeScript storefront and a Java 21 Spring Boot backend backed by PostgreSQL and Flyway. I implemented JWT authentication and role-based authorization, catalogue and cart APIs, and an AI shopping assistant that uses Gemini function calling with bounded read-only tools. I added SSE progress updates and a human approval gate before cart or demo-order mutations. For retrieval, I integrated Gemini embeddings with pgvector and kept PostgreSQL full-text search as the default, with optional OpenSearch. I containerized the application and added GitHub Actions checks and database-backed tests.
 
-Do not claim Java/Spring Boot, PostgreSQL, microservices, RAG, OpenSearch, agentic tool calling, production checkout or production deployment until those features are implemented and tested.
+Only claim a hosted deployment or live Gemini/RAG/OpenSearch integration after configuring credentials and verifying the complete flow. Do not claim production payments, live PUMA inventory, microservices, or official PUMA affiliation.
