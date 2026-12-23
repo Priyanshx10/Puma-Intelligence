@@ -85,10 +85,11 @@ The catalogue API is implemented but remains in-memory; PostgreSQL and the Java/
 The current runtime is a Next.js storefront with two server-side Route Handlers: a deterministic catalogue endpoint and an optional Gemini query-understanding endpoint. The product catalogue is still in-memory and the bag is browser-local. The target backend is a Java/Spring Boot modular monolith with PostgreSQL persistence. The backend target is a **Java/Spring Boot modular monolith**, not premature microservices:
 
 ```text
-Browser
-  └── Next.js storefront
-        └── REST API (planned)
-              └── Spring Boot modular monolith
+CURRENT
+Browser -> Next.js storefront -> /api/catalog + /api/assistant -> in-memory catalogue
+
+TARGET
+Browser -> Next.js storefront -> Spring Boot modular monolith
                     ├── Identity
                     ├── Catalog
                     ├── Inventory
