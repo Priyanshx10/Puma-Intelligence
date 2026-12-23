@@ -17,9 +17,9 @@
 
 PUMA Intelligence explores how a premium sportswear storefront can connect product discovery with the operational systems behind modern retail. The current release focuses on a polished, responsive product-discovery experience and a deterministic, understandable feature set before introducing more advanced intelligence.
 
-**V0.2 objective:** deliver a visually distinctive storefront with dimensional product artwork, a broader fictional assortment, category filters, keyword search, price sorting, product detail/size selection and a browser-persisted demo bag.
+**Current objective:** deliver a visually distinctive storefront with dimensional product artwork, a broader fictional assortment, category filters, keyword search, price sorting, product detail/size selection and a browser-persisted demo bag.
 
-## V0.2 features
+## Current storefront features
 
 - Premium editorial storefront with responsive desktop, tablet and mobile layouts.
 - Twelve fictional product concepts across Sportstyle, Running and Training.
@@ -78,7 +78,7 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 - GitHub Actions for CI
 - Vercel for the frontend; a separate suitable host for the API and database
 
-The catalogue API is implemented but remains in-memory; PostgreSQL and the Java/Spring Boot API are not yet part of the runtime. The bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. The 360° viewer steps through discrete product photographs; it is not a photogrammetry or WebGL 3D model.
+The catalogue API is implemented but remains in-memory; PostgreSQL and the Java/Spring Boot API are not yet part of the runtime. The bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. Product imagery is illustrative stock photography, not an exact representation of the fictional product concepts.
 
 ## Architecture direction
 
@@ -158,7 +158,7 @@ Set `GEMINI_API_KEY` only if your Google AI Studio project is eligible for free-
 ## Resume positioning
 
 **PUMA Intelligence — Independent Sportswear Commerce & Retail Operations Demo**  
-Built a premium, responsive commerce prototype with a 12-item fictional catalogue, genuine PUMA product-reference photography with source links, CSS perspective interactions, category filtering, search, sorting, variant selection and a browser-persisted demo bag. Built with Next.js, React, TypeScript and custom CSS; Java/Spring Boot/PostgreSQL are planned follow-on services, not yet implemented.
+Built an independent sportswear commerce prototype with a responsive Next.js/React/TypeScript storefront, searchable catalogue REST API, optional Gemini-powered natural-language query understanding, Pexels stock-photo attribution, browser-persisted demo bag, health endpoint, Docker production image and GitHub Actions quality checks. Java/Spring Boot and PostgreSQL remain planned follow-on services.
 
 Describe this as an **independent portfolio demonstration inspired by public sportswear retail workflows**. Do not represent it as official PUMA work, employment, a PUMA client engagement or a production system used by PUMA.
 
