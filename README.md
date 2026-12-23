@@ -80,34 +80,35 @@ The Spring Boot API and migrations are implemented, and Docker Compose can run t
 
 ## Architecture direction
 
-The current runtime is a Next.js storefront with two server-side Route Handlers: a deterministic catalogue endpoint and an optional Gemini query-understanding endpoint. The product catalogue is still in-memory and the bag is browser-local. The target backend is a Java/Spring Boot modular monolith with PostgreSQL persistence. The backend target is a **Java/Spring Boot modular monolith**, not premature microservices:
+The implemented runtime is a Next.js storefront/BFF connected optionally to a Java/Spring Boot modular monolith and PostgreSQL. The Next.js catalogue route falls back to the local synthetic catalogue if the backend is not configured or is sleeping. The browser-local demo bag remains separate from the authenticated server cart.
 
-```text
-CURRENT
-Browser -> Next.js storefront -> /api/catalog + /api/assistant -> in-memory catalogue
+~~~text
+Browser -> Next.js storefront / BFF -> Spring Boot REST API
+                                      |-- Identity / JWT / RBAC
+                                      |-- Catalog / variants
+                                      |-- Inventory lookup
+                                      |-- Cart / demo orders
+                                      |-- Human approval workflow
+                                      |-- Assistant tools / audit
+                                      |-- PostgreSQL full-text search
+                                      `-- Gemini embeddings -> pgvector
+                                                |
+                                                v
+                                          PostgreSQL
+~~~
 
-TARGET
-Browser -> Next.js storefront -> Spring Boot modular monolith
-                    ├── Identity
-                    ├── Catalog
-                    ├── Inventory
-                    ├── Cart
-                    ├── Orders
-                    └── Analytics
-                          └── PostgreSQL
-```
+The application is a **modular monolith**, not a premature microservices deployment. OpenSearch is optional; PostgreSQL full-text search remains the default.
 
-Engineering principles for the backend:
-1. Controllers handle HTTP translation; business rules live in application/domain services.
+Engineering principles:
+1. Controllers translate HTTP; application services own business behavior.
 2. API DTOs are separate from persistence entities.
-3. Modules own their persistence and communicate through explicit interfaces.
-4. Money uses decimal types, not floating point.
-5. Inventory mutations are transactional and concurrency-safe.
-6. Order creation is idempotent.
-7. Authorization and resource ownership are validated server-side.
-8. Flyway owns schema evolution; Hibernate validates the schema.
+3. Money uses decimal types, not floating point.
+4. Inventory lookups and cart operations are server-side.
+5. Order creation is idempotent and records only a demo PENDING_CONFIRMATION state.
+6. Authorization and resource ownership are validated server-side.
+7. Flyway owns schema evolution; Hibernate validates the schema.
 
-See [system design](docs/architecture/system-design.md) and the [architecture decision records](docs/adr/).
+See [system design](docs/architecture/system-design.md) and [backend setup](backend/README.md).
 
 ## AI shopping assistant
 
@@ -161,7 +162,7 @@ See [the PUMA Full Stack Software Engineer role-alignment assessment](docs/portf
 ## Resume positioning
 
 **PUMA Intelligence — Independent Sportswear Commerce & Retail Operations Demo**  
-Built an independent sportswear commerce prototype with a responsive Next.js/React/TypeScript storefront, searchable catalogue REST API, optional Gemini-powered natural-language query understanding, Pexels stock-photo attribution, browser-persisted demo bag, health endpoint, Docker production image and GitHub Actions quality checks. Java/Spring Boot and PostgreSQL remain planned follow-on services.
+Built an independent sportswear commerce prototype with a responsive Next.js/React/TypeScript storefront and Java 21/Spring Boot backend backed by PostgreSQL and Flyway. Implemented JWT authentication and RBAC, catalogue/cart APIs, Gemini function calling, SSE assistant events, human-confirmed cart/order actions, pgvector retrieval, optional OpenSearch, Docker and GitHub Actions quality checks. Hosted deployment and live AI/RAG calls still require configuration and end-to-end verification.
 
 Describe this as an **independent portfolio demonstration inspired by public sportswear retail workflows**. Do not represent it as official PUMA work, employment, a PUMA client engagement or a production system used by PUMA.
 
