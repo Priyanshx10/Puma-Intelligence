@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ShoppingAssistant from "@/components/ShoppingAssistant";
+import { productMedia } from "@/lib/product-media";
 
 type Category = "All" | "Sportstyle" | "Running" | "Training";
 type ProductImage = { src: string; label: string };
@@ -24,47 +24,9 @@ type Product = {
 };
 type CartLine = { productId: string; size: string; quantity: number };
 
-const pumaViewLabel = (view: string, index: number) => {
-  if (view === "fnd") return "FRONT / PRODUCT";
-  if (view === "bv") return "REAR VIEW";
-  if (view.startsWith("sv")) return `ANGLE ${view.slice(2)}`;
-  if (view.startsWith("mod")) return `STUDIO ${view.slice(3)}`;
-  if (view.startsWith("dt")) return `DETAIL ${view.slice(2)}`;
-  return `VIEW ${String(index + 1).padStart(2, "0")}`;
-};
-
-function pumaGallery(styleCode: string, assetName: string, views: string[], market = "IND"): ProductImage[] {
-  return views.map((view, index) => ({
-    src: view === "fnd"
-      ? `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_1200%2Ch_1200/global/${styleCode}/fnd/${market}/fmt/png/${assetName}`
-      : `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_1200%2Ch_1200/global/${styleCode}/${view}/fnd/${market}/fmt/png/${assetName}`,
-    label: pumaViewLabel(view, index),
-  }));
-}
-
-function regionalPumaGallery(styleCode: string, views: string[]): ProductImage[] {
-  return views.map((view, index) => ({
-    src: view === "fnd"
-      ? `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/${styleCode}/fnd/ZAF/w/900/h/900/fmt/png`
-      : `https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa/global/${styleCode}/${view}/fnd/ZAF/w/900/h/900/fmt/png`,
-    label: pumaViewLabel(view, index),
-  }));
-}
-
-const productGalleries: Record<string, ProductImage[]> = {
-  "si-speedform-01": pumaGallery("406329/01", "Speedcat-Sneakers", ["sv01", "sv02", "sv03", "sv04", "mod01", "mod02", "mod03", "fnd", "bv"]),
-  "si-court-02": pumaGallery("402692/01", "Palermo-Leather-Sneakers", ["sv01", "sv02", "sv03", "sv04", "mod01", "mod02", "fnd", "bv", "dt01", "dt02"]),
-  "si-nitro-03": pumaGallery("377748/07", "Velocity-NITRO%E2%84%A2-3-Men%27s-Running-Shoes", ["sv01", "sv02", "sv03", "mod01", "mod02", "fnd", "bv"]),
-  "si-track-04": pumaGallery("527717/69", "CLOUDSPUN-Full-Zip-Men%27s-Training-Jacket", ["mod01", "mod02", "mod03", "mod04", "mod05", "fnd", "bv"]),
-  "si-velocity-05": pumaGallery("311046/01", "Magnify-NITRO%E2%84%A2-3-Men%27s-Road-Running-Shoes", ["sv01", "sv02", "sv03", "sv04", "fnd", "bv"]),
-  "si-terra-06": regionalPumaGallery("313488/05", ["sv01", "sv02", "sv03", "sv04", "mod01", "mod02", "bv"]),
-  "si-courtline-07": pumaGallery("399844/01", "PUMA-Court-Shatter-Low-Unisex-Sneakers", ["sv01", "sv02", "sv03", "sv04", "mod01", "fnd", "bv"]),
-  "si-metro-08": pumaGallery("399781/01", "Suede-Classic-Unisex-Sneakers", ["sv01", "sv02", "sv03", "sv04", "mod01", "mod02", "fnd", "bv", "dt01"]),
-  "si-aero-09": pumaGallery("310109/05", "ForeverRun-NITRO%E2%84%A2-2-Men%27s-Running-Shoes", ["sv01", "sv02", "sv03", "sv04", "fnd", "bv", "dt01", "dt05"]),
-  "si-tee-10": pumaGallery("524916/01", "Train-All-Day-Men%27s-Training-T-shirt", ["fnd", "bv"]),
-  "si-hoodie-11": pumaGallery("852587/06", "Evostripe-Full-Zip-Men%27s-Hoodie", ["mod01", "mod02", "mod03", "fnd", "bv"]),
-  "si-pant-12": pumaGallery("598136/89", "Knitted-Men%27s-Track-Pants", ["mod01", "mod02", "mod03", "mod04", "mod05", "fnd", "bv", "dt01", "dt06"]),
-};
+const productGalleries: Record<string, ProductImage[]> = Object.fromEntries(
+  Object.entries(productMedia).map(([id, media]) => [id, [{ src: media.src, label: "STOCK PHOTO" }]])
+) as Record<string, ProductImage[]>;
 
 const products: Product[] = [
   { id: "si-speedform-01", name: "Speedform Racer", family: "ARCHIVE / MOTORSPORT", category: "Sportstyle", price: 6499, image: productGalleries["si-speedform-01"][0].src, gallery: productGalleries["si-speedform-01"], imageSource: "https://in.puma.com/in/en/pd/speedcat-sneakers/406329", color: "Black / Signal Red", description: "A low-profile motorsport-inspired silhouette with a sleek upper, tonal detailing and an everyday-ready profile. Original fictional demo design.", sizes: ["7", "8", "9", "10", "11"], tag: "EDITOR'S PICK", material: "Sculpted synthetic upper" },
@@ -115,11 +77,7 @@ export default function Home() {
   const [sort, setSort] = useState("featured");
   const [selected, setSelected] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState("9");
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [rotationMode, setRotationMode] = useState(false);
-  const [autoSpin, setAutoSpin] = useState(false);
-  const galleryDragStart = useRef<number | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
+    const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [demoOrder, setDemoOrder] = useState<DemoOrder | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -153,13 +111,7 @@ export default function Home() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  useEffect(() => {
-    if (!autoSpin || !selected || selected.gallery.length < 2) return;
-    const timer = window.setInterval(() => {
-      setGalleryIndex((current) => (current + 1) % selected.gallery.length);
-    }, 850);
-    return () => window.clearInterval(timer);
-  }, [autoSpin, selected?.id]);
+
 
   const visibleProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -184,8 +136,6 @@ export default function Home() {
         : [...current, { productId: product.id, size, quantity: 1 }];
     });
     setSelected(null);
-    setRotationMode(false);
-    setAutoSpin(false);
     setCheckoutOpen(false);
     setDemoOrder(null);
     setCartOpen(true);
@@ -205,36 +155,7 @@ export default function Home() {
 
   function openProduct(product: Product) {
     setSelected(product);
-    setGalleryIndex(0);
-    setRotationMode(false);
-    setAutoSpin(false);
-    galleryDragStart.current = null;
     setSelectedSize(product.sizes.includes("9") ? "9" : product.sizes[0]);
-  }
-
-  function stepGallery(direction: number) {
-    if (!selected || selected.gallery.length < 2) return;
-    setGalleryIndex((current) => (current + direction + selected.gallery.length) % selected.gallery.length);
-  }
-
-  function handleGalleryPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!rotationMode || !selected || selected.gallery.length < 2) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    galleryDragStart.current = event.clientX;
-  }
-
-  function handleGalleryPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!rotationMode || galleryDragStart.current === null || !selected) return;
-    const delta = event.clientX - galleryDragStart.current;
-    const steps = Math.trunc(delta / 28);
-    if (steps !== 0) {
-      setGalleryIndex((current) => (current - steps + selected.gallery.length) % selected.gallery.length);
-      galleryDragStart.current += steps * 28;
-    }
-  }
-
-  function finishGalleryDrag() {
-    galleryDragStart.current = null;
   }
 
   function placeDemoOrder() {
@@ -278,8 +199,8 @@ export default function Home() {
           <div className="hero-stamp">ENGINEERED<br />TO MOVE<br /><span>OBJECT / 001</span></div>
           <div className="hero-orbit hero-orbit-one" />
           <div className="hero-orbit hero-orbit-two" />
-          <img className="hero-shoe" src="https://cdn.sanity.io/images/qa41whrn/prod/cfe1b18f37e66e717defa4cdf376e6af05a7a933-4480x4480.jpg?w=1600&auto=format" alt="PUMA Velocity NITRO 3 running shoe photographed in a dark studio; used as product-photo reference in this independent demo" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/hero-lab.svg"; }} fetchPriority="high" />
-          <div className="hero-art-caption"><span>PHOTO REF / 001</span><span>PUMA VELOCITY NITRO 3</span></div>
+          <img className="hero-shoe" src="https://images.pexels.com/photos/20085706/pexels-photo-20085706.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Athlete in sportswear on a running track; illustrative Pexels stock photograph" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/hero-lab.svg"; }} fetchPriority="high" />
+          <div className="hero-art-caption"><span>PEXELS STOCK PHOTO / 001</span><span>RUN / MOVE / REPEAT</span></div>
           <div className="hero-side-label">FORM / FUNCTION / FUTURE</div>
         </div>
         <div className="hero-bottom-note"><span>DESIGNED AS A DIGITAL OBJECT</span><span>01 — 12</span></div>
@@ -290,7 +211,7 @@ export default function Home() {
       <section className="collection-section" id="collection">
         <div className="section-heading">
           <div><p className="eyebrow">THE STRIDE EDIT / 002</p><h2>OBJECTS OF<br /><span>MOTION.</span></h2></div>
-          <div className="section-side"><p className="section-intro">Twelve fictional sample concepts shown with genuine PUMA product photography as visual references. Product names, descriptions, prices and demo inventory remain synthetic.</p><div className="section-counter"><strong>12</strong><span>ORIGINAL<br />CONCEPTS</span></div></div>
+          <div className="section-side"><p className="section-intro">Twelve fictional sample concepts illustrated with free-to-use Pexels stock photography. Photos are illustrative references, not exact product images or official PUMA merchandise.</p><div className="section-counter"><strong>12</strong><span>ORIGINAL<br />CONCEPTS</span></div></div>
         </div>
         <div className="catalog-toolbar">
           <div className="filters" aria-label="Filter by category">
@@ -312,8 +233,8 @@ export default function Home() {
               <article className="product-card" key={product.id}>
                 <button className="product-image-wrap" onClick={() => openProduct(product)} aria-label={`View ${product.name}`}>
                   <span className="product-light" />
-                  <span className="product-tag">{product.tag}</span><span className="photo-credit">PUMA PHOTO REF</span>
-                  <img className="product-3d" src={product.image} alt={`PUMA product photograph used as a visual reference for fictional ${product.name}`} loading={index > 3 ? "lazy" : "eager"} decoding="async" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[product.id]; }} />
+                  <span className="product-tag">{product.tag}</span><span className="photo-credit">PEXELS STOCK PHOTO</span>
+                  <img className="product-3d" src={product.image} alt={productMedia[product.id]?.alt ?? (`Illustrative stock photograph for fictional ${product.name}`)} loading={index > 3 ? "lazy" : "eager"} decoding="async" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[product.id]; }} />
                   <span className="quick-view">EXPLORE OBJECT <b><ArrowIcon /></b></span>
                   <span className="product-index">{String(index + 1).padStart(2, "0")} / {String(visibleProducts.length).padStart(2, "0")}</span>
                 </button>
@@ -328,8 +249,8 @@ export default function Home() {
       </section>
 
       <section className="studio-banner">
-        <div className="studio-banner-visual"><img src="https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_2000%2Ch_2000/global/311046/01/sv01/fnd/IND/fmt/png/Magnify-NITRO%E2%84%A2-3-Men%27s-Running-Shoes" alt="PUMA Magnify NITRO 3 running shoe product photograph" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/velocity-sculpt.svg"; }} /><span>PUMA PRODUCT PHOTO / 02</span></div>
-        <div className="studio-banner-copy"><p className="eyebrow">THE OBJECT LAB / 001</p><h2>DESIGN<br />IN EVERY<br /><em>DIMENSION.</em></h2><p>Genuine product photography gives each fictional concept a tangible visual reference. Open a product to visit the original PUMA listing used for its image.</p><a href="#collection">EXPLORE THE EDIT <ArrowIcon /></a></div>
+        <div className="studio-banner-visual"><img src="https://images.pexels.com/photos/3888343/pexels-photo-3888343.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Athlete training on a treadmill in a modern gym; illustrative Pexels stock photograph" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/products/velocity-sculpt.svg"; }} /><span>PEXELS STOCK PHOTO / 02</span></div>
+        <div className="studio-banner-copy"><p className="eyebrow">THE OBJECT LAB / 001</p><h2>DESIGN<br />IN EVERY<br /><em>DIMENSION.</em></h2><p>Licensed stock photography gives each fictional concept a visual reference. Product specifications, names and prices are synthetic and are not official PUMA merchandise.</p><a href="#collection">EXPLORE THE EDIT <ArrowIcon /></a></div>
       </section>
 
       <section className="manifesto">
@@ -352,46 +273,25 @@ export default function Home() {
             <button className="close-button" aria-label="Close product details" onClick={() => setSelected(null)}>×</button>
             <div className="modal-media">
               <div className="gallery-heading">
-                <span>{rotationMode ? "360° PHOTO ROTATION" : "PRODUCT VIEWS"}</span>
-                <div className="gallery-view-actions">
-                  <button type="button" className={rotationMode ? "gallery-mode active" : "gallery-mode"} onClick={() => { setRotationMode((current) => !current); setAutoSpin(false); }}>360° VIEW</button>
-                  <button type="button" className={autoSpin ? "gallery-mode active" : "gallery-mode"} onClick={() => { setRotationMode(true); setAutoSpin((current) => !current); }}>{autoSpin ? "PAUSE SPIN" : "AUTO SPIN"}</button>
-                </div>
+                <span>ILLUSTRATIVE STOCK PHOTOGRAPHY</span>
+                <span>01 / 01</span>
               </div>
-              <div className={rotationMode ? "modal-image rotation-enabled" : "modal-image"}
-                onPointerDown={handleGalleryPointerDown}
-                onPointerMove={handleGalleryPointerMove}
-                onPointerUp={finishGalleryDrag}
-                onPointerCancel={finishGalleryDrag}
-                onLostPointerCapture={finishGalleryDrag}
-                aria-label={rotationMode ? "Drag horizontally to rotate through product photographs" : "Selected product photograph"}>
+              <div className="modal-image" aria-label={"Illustrative stock photograph for " + selected.name}>
                 <img
-                  src={selected.gallery[galleryIndex]?.src ?? selected.image}
-                  alt={"PUMA product photo " + (galleryIndex + 1) + " of " + selected.gallery.length + " for " + selected.name}
+                  src={selected.gallery[0]?.src ?? selected.image}
+                  alt={productMedia[selected.id]?.alt ?? ("Illustrative stock photograph for " + selected.name)}
                   draggable={false}
                   onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[selected.id]; }}
                 />
-                {rotationMode && <span className="rotation-hint">DRAG LEFT / RIGHT TO ROTATE</span>}
-                <button type="button" className="gallery-arrow gallery-arrow-left" onClick={() => stepGallery(-1)} aria-label="Previous product angle">‹</button>
-                <button type="button" className="gallery-arrow gallery-arrow-right" onClick={() => stepGallery(1)} aria-label="Next product angle">›</button>
-                <span className="gallery-count">{String(galleryIndex + 1).padStart(2, "0")} / {String(selected.gallery.length).padStart(2, "0")}</span>
               </div>
-              <div className="gallery-thumbnails" aria-label="Choose product photo angle">
-                {selected.gallery.map((frame, index) => (
-                  <button type="button" key={frame.src} className={galleryIndex === index ? "gallery-thumbnail active" : "gallery-thumbnail"} onClick={() => { setGalleryIndex(index); setAutoSpin(false); }}>
-                    <img src={frame.src} alt="" loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallbacks[selected.id]; }} />
-                    <span>{frame.label}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="gallery-footnote">MULTI-ANGLE PHOTO SPIN · DISCRETE PRODUCT PHOTOS, NOT A 3D MESH</p>
+              <p className="gallery-footnote">ILLUSTRATIVE STOCK PHOTO · NOT AN OFFICIAL PUMA PRODUCT IMAGE</p>
             </div>
             <div className="modal-info"><p className="eyebrow">{selected.family}</p><h2 id="modal-title">{selected.name}</h2><p className="modal-price">{money(selected.price)}</p><p className="modal-description">{selected.description}</p>
               <div className="spec-row"><span>MATERIAL STUDY</span><strong>{selected.material}</strong></div>
               <div className="size-heading"><span>SELECT SIZE</span><small>DEMO SIZE RUN</small></div>
               <div className="size-grid">{selected.sizes.map((size) => <button key={size} className={selectedSize === size ? "size-option selected" : "size-option"} onClick={() => setSelectedSize(size)}>{size}</button>)}</div>
               <button className="add-button" onClick={() => addToBag(selected, selectedSize)}>ADD TO DEMO BAG <ArrowIcon /></button>
-              <p className="demo-note">FICTIONAL DEMO ITEM / SYNTHETIC INVENTORY / PUMA PHOTO REFERENCE</p><a className="image-source-link" href={selected.imageSource} target="_blank" rel="noreferrer">VIEW ORIGINAL PUMA PRODUCT PAGE ↗</a>
+              <p className="demo-note">FICTIONAL DEMO ITEM / SYNTHETIC INVENTORY / STOCK PHOTO</p><a className="image-source-link" href={selected.imageSource} target="_blank" rel="noopener noreferrer">VIEW PHOTO SOURCE ↗</a>
             </div>
           </section>
         </div>
