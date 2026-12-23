@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img alt="V0.2" src="https://img.shields.io/badge/release-V0.2-171717" />
+  <img alt="V0.3" src="https://img.shields.io/badge/release-V0.3-171717" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5.1-black" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3.1-149ECA" />
   <img alt="AI" src="https://img.shields.io/badge/AI-Gemini%20query%20understanding-777777" />
@@ -23,12 +23,12 @@ PUMA Intelligence explores how a premium sportswear storefront can connect produ
 
 - Premium editorial storefront with responsive desktop, tablet and mobile layouts.
 - Twelve fictional product concepts across Sportstyle, Running and Training.
-- Genuine PUMA product photography used as visual references for the fictional demo concepts, with source links in each product detail and original local SVG fallbacks if a remote image is unavailable.
+- Free-to-use Pexels stock photography with photographer/source links and original local SVG fallbacks. Images are illustrative, not exact product shots or official PUMA merchandise.
 - Dark studio hero composition with perspective, orbit details and subtle float motion.
 - Product cards with perspective hover movement, product tags and quick-view interactions.
 - Category filters, keyword search across product/category/colour/material, and price sorting.
-- Product quick-view with size selection, source attribution and multi-angle product photography.
-- Drag-to-step 360° photo viewer with manual angle thumbnails, previous/next controls and auto-spin (a photo sequence, not a 3D mesh).
+- Product quick-view with size selection, Pexels photographer attribution and a clear stock-photo disclaimer.
+- Single-image product photography gallery with local SVG fallbacks; no misleading 360° or 3D product-view claims.
 - Demo bag with quantity adjustment, line removal, clear-bag action and browser localStorage persistence.
 - Simulated checkout review and local order confirmation; no payment, shipping or real order is created.
 - Escape-key dismissal, focus-visible states, reduced-motion support and mobile-specific layouts.
@@ -62,12 +62,12 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 
 ## Technology
 
-### Current V0.2 frontend
+### Current application stack
 - Next.js 16.5.1 App Router
 - React 19.3.1
 - TypeScript 5.9
 - Custom responsive CSS design system and CSS 3D transforms
-- PUMA-hosted product-reference photography with original local SVG fallbacks
+- Pexels stock photography with original local SVG fallbacks
 - Browser localStorage for the demo bag
 
 ### Planned backend and platform
@@ -78,11 +78,11 @@ A product appearing on a regional bestseller page is a merchandising signal, not
 - GitHub Actions for CI
 - Vercel for the frontend; a separate suitable host for the API and database
 
-The API and database are **not part of the current V0.2 runtime**. The current bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. The 360° viewer steps through discrete product photographs; it is not a photogrammetry or WebGL 3D model.
+The catalogue API is implemented but remains in-memory; PostgreSQL and the Java/Spring Boot API are not yet part of the runtime. The bag is browser-local and is not production commerce persistence. Checkout creates a local-only demo confirmation and does not process payment, reserve inventory or create a shipment. The 360° viewer steps through discrete product photographs; it is not a photogrammetry or WebGL 3D model.
 
 ## Architecture direction
 
-V0.2 is a client-side storefront. The backend target is a **modular monolith**, not a set of premature microservices:
+The storefront is a Next.js client experience with two server-side Route Handlers: a deterministic catalogue endpoint and an optional Gemini query-understanding endpoint. The product catalogue is still in-memory and the bag is browser-local. The backend target is a **Java/Spring Boot modular monolith**, not premature microservices:
 
 ```text
 Browser
@@ -112,7 +112,7 @@ See [system design](docs/architecture/system-design.md) and the [architecture de
 
 ## AI shopping assistant
 
-The floating shopping assistant supports Gemini-powered natural-language query understanding through a server-side API route. Gemini extracts a constrained set of catalogue filters; the server validates them and retrieves product matches from the synthetic catalogue. If Gemini is not configured or unavailable, the UI explicitly falls back to deterministic catalogue search. This increment does not include autonomous tool calling, conversation memory, embeddings, vector search or RAG. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` as server-side environment variables; see [the assistant feature notes](docs/features/ai-shopping-assistant.md).
+The floating assistant supports Gemini-powered query understanding through a server-side API route. Gemini extracts constrained catalogue filters; the server validates them and retrieves products from the synthetic catalogue. If Gemini is unavailable or not configured, the UI falls back to deterministic search. This does not yet include agentic tool calling, conversation memory, streaming, embeddings, vector search or RAG. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` as server-side environment variables; see [the assistant feature notes](docs/features/ai-shopping-assistant.md).
 
 ## Local development
 
@@ -123,7 +123,15 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). The health endpoint is available at `/api/health`.
+
+Run the production container locally with Docker:
+
+```bash
+docker compose up --build
+```
+
+The app is available at [http://localhost:3000](http://localhost:3000).
 
 Quality checks:
 
@@ -132,18 +140,20 @@ npm run lint
 npm run build
 ```
 
-Set `GEMINI_API_KEY` to enable AI query understanding; without it, the assistant uses deterministic catalogue search. See [the assistant feature notes](docs/features/ai-shopping-assistant.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel setup and post-deployment smoke checks.
+Set `GEMINI_API_KEY` only if your Google AI Studio project is eligible for free-tier inference; without it, the assistant uses deterministic catalogue search. See [the assistant feature notes](docs/features/ai-shopping-assistant.md), [free-tier deployment architecture](docs/architecture/free-tier-deployment.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Roadmap
 
-1. **V0.1 — Product discovery:** initial storefront, filtering, search, quick-view and demo bag.
-2. **V0.2 — Visual expansion:** 12-product catalogue, original dimensional artwork, responsive studio layout and interaction polish.
-3. **V0.3 — Catalog API:** product/category/variant endpoints and persistence.
-4. **V0.4 — Inventory:** stock visibility, safe updates and store availability.
-5. **V0.5 — Commerce:** server-backed cart, simulated checkout, orders and order history.
-6. **V0.6 — Operations:** admin workflows and summary analytics.
-7. **V0.7 — Hardening:** auth/RBAC, validation, automated tests, accessibility and observability.
-8. **Post-core:** embeddings, vector search and RAG after core commerce and quality checks.
+1. **Implemented — Storefront:** responsive Next.js/React/TypeScript storefront, filtering, search, sorting, quick-view and local demo bag.
+2. **Implemented — Photography:** free-to-use Pexels stock photos, photographer/source links, honest stock-photo labeling and local SVG fallbacks.
+3. **Implemented — Catalogue API:** validated `GET /api/catalog` endpoint backed by a synthetic in-memory catalogue.
+4. **Implemented — AI query understanding:** optional Gemini integration with structured filters and deterministic fallback.
+5. **Implemented — Delivery foundation:** GitHub Actions tests/type-check/Docker build, production Dockerfile, Compose workflow, health endpoint and baseline security headers.
+6. **Next — Java backend:** Java 21 + Spring Boot modular monolith with REST APIs, validation, domain services and OpenAPI.
+7. **Next — Persistence:** Neon PostgreSQL Free, Flyway migrations, repository layer and integration tests.
+8. **Next — Commerce:** persistent cart, inventory, idempotent orders and admin operations.
+9. **Next — Conversational commerce:** AI SDK, catalogue tool calling, human confirmation, SSE streaming and audit-friendly tool execution.
+10. **Next — Search and RAG:** PostgreSQL full-text search first, then pgvector-based retrieval if it adds measurable value; OpenSearch only if justified.
 
 ## Resume positioning
 
@@ -154,7 +164,7 @@ Describe this as an **independent portfolio demonstration inspired by public spo
 
 ## Product imagery and licensing
 
-The storefront loads genuine product-reference photographs from publicly accessible PUMA image CDN URLs and links each item to its source product page. The photos are not owned by this repository and remain subject to PUMA and the respective rights holders’ terms. Public accessibility does not grant reuse rights: obtain written permission or replace these references with properly licensed imagery before commercial use or redistribution. The original SVG assets remain in the repository as local fallbacks.
+The storefront uses stock photographs hosted by Pexels, with photographer and source-page references stored in `lib/product-media.ts`. Pexels states that its photos can be used free of charge on websites and commercial projects under the Pexels License. The photos are illustrative and do not depict official PUMA product listings or imply endorsement. Check the Pexels License and each source page before reuse; do not sell unmodified photos or use identifiable people/brands in a way that implies endorsement. Original SVG artwork remains as a local fallback.
 
 ## License
 
