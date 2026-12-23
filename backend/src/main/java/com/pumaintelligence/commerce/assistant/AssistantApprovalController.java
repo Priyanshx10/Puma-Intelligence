@@ -16,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/v1/assistant/approvals")
@@ -56,6 +57,7 @@ public class AssistantApprovalController {
     }
 
     @PostMapping("/{id}/decision")
+    @Transactional
     public Map<String, Object> decide(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @Valid @RequestBody DecisionRequest request) {
         UUID userId = UUID.fromString(jwt.getSubject());
