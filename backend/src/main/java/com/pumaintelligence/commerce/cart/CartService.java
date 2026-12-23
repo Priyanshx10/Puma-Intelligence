@@ -3,6 +3,7 @@ package com.pumaintelligence.commerce.cart;
 import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,7 @@ public class CartService {
    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid cart item.");
   UUID variant;
   try{variant=jdbc.queryForObject("SELECT v.id FROM product_variants v JOIN products p ON p.id=v.product_id JOIN inventory i ON i.variant_id=v.id WHERE p.slug=? AND v.size=? AND p.active=TRUE AND i.available_quantity>0",UUID.class,slug,size);}
-  catch(Exception e){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Product variant is unavailable.");}
+  catch(EmptyResultDataAccessException e){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Product variant is unavailable.");}
   UUID cartId=jdbc.query("SELECT id FROM carts WHERE user_id=? AND status='ACTIVE' LIMIT 1",rs->rs.next()?rs.getObject(1,UUID.class):null,userId);
   if(cartId==null){jdbc.update("INSERT INTO carts(id,user_id,status) VALUES (?,?,'ACTIVE') ON CONFLICT (user_id) WHERE status='ACTIVE' DO NOTHING",UUID.randomUUID(),userId);cartId=jdbc.query("SELECT id FROM carts WHERE user_id=? AND status='ACTIVE' LIMIT 1",rs->rs.next()?rs.getObject(1,UUID.class):null,userId);}
   jdbc.update("INSERT INTO cart_items(id,cart_id,variant_id,quantity) VALUES (?,?,?,?) ON CONFLICT(cart_id,variant_id) DO UPDATE SET quantity=LEAST(cart_items.quantity+EXCLUDED.quantity,20)",UUID.randomUUID(),cartId,variant,quantity);
