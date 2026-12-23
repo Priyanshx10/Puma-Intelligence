@@ -21,7 +21,41 @@ function localProductsBySlugs(slugs: string[]) {
   return catalogProducts.filter(product => slugs.includes(product.id) || slugs.includes(product.name.toLowerCase().replaceAll(" ", "-")));
 }
 
+async function callCommerceBackend(name: string, args: Record<string, unknown>): Promise<ToolResult | null> {
+  const baseUrl = process.env.COMMERCE_API_URL;
+  if (!baseUrl) return null;
+  try {
+    let backendArgs = args;
+    if (name === "get_product_details" && typeof args.slug === "string") {
+      const local = catalogProducts.find(p => p.id === args.slug || p.name.toLowerCase().replaceAll(" ", "-") === args.slug);
+      backendArgs = { slug: local ? local.name.toLowerCase().replaceAll(" ", "-") : args.slug };
+    }
+    if (name === "compare_products" && Array.isArray(args.slugs)) {
+      backendArgs = { slugs: args.slugs.map(value => {
+        const local = typeof value === "string" ? catalogProducts.find(p => p.id === value) : undefined;
+        return local ? local.name.toLowerCase().replaceAll(" ", "-") : value;
+      }) };
+    }
+    const response = await fetch(new URL("/api/v1/assistant/tools/execute", baseUrl), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, arguments: backendArgs }),
+      signal: AbortSignal.timeout(4_000),
+    });
+    if (!response.ok) return null;
+    const result = await response.json() as { products?: Array<{ name?: string }> };
+    const products = (result.products ?? []).flatMap(item => {
+      const local = catalogProducts.find(product => product.name === item.name);
+      return local ? [local] : [];
+    });
+    return { products, summary: JSON.stringify(result) };
+  } catch {
+    return null;
+  }
+}
+
 async function executeTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
+  const backendResult = await callCommerceBackend(name, args);
+  if (backendResult) return backendResult;
   if (name === "search_products") {
     const query = typeof args.query === "string" ? args.query.slice(0, 100) : "";
     const category = normalizeCategory(args.category);
