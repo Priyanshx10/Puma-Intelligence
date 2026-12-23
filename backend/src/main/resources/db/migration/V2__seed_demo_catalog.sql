@@ -15,9 +15,18 @@ VALUES
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO product_variants (id, product_id, sku, size, color)
-SELECT gen_random_uuid(), p.id, UPPER(REPLACE(p.slug, '-', '')) || '-DEMO', 'M', 'Demo'
+SELECT gen_random_uuid(), p.id,
+       UPPER(REPLACE(p.slug, '-', '')) || '-' || sizes.size,
+       sizes.size, 'Demo'
 FROM products p
-WHERE p.slug IN ('speedform-racer', 'court-classic-82', 'velocity-form-4', 'track-lab-jacket', 'velocity-sculpt-x', 'terra-trail-2', 'courtline-88', 'metro-suede-lx', 'aero-knit-pro', 'studio-training-tee', 'motion-zip-hoodie', 'warm-up-track-pant')
+CROSS JOIN LATERAL (
+    SELECT UNNEST(
+        CASE WHEN p.category = 'Training'
+             THEN ARRAY['S', 'M', 'L', 'XL', 'XXL']
+             ELSE ARRAY['7', '8', '9', '10', '11', '12']
+        END
+    ) AS size
+) sizes
 ON CONFLICT (sku) DO NOTHING;
 
 INSERT INTO inventory (variant_id, available_quantity)
