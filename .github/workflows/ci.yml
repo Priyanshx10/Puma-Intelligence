@@ -64,3 +64,5 @@ jobs:
           DATABASE_USERNAME: puma
           DATABASE_PASSWORD: puma
         run: mvn -B -f backend/pom.xml verify
+      - name: Build Spring Boot production container
+        run: docker build --file backend/Dockerfile --tag puma-commerce-api:ci backend
