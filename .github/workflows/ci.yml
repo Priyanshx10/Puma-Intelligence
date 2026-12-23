@@ -1,5 +1,9 @@
 name: CI
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, feature/ai-shopping-assistant-catalog-tools]
@@ -25,5 +29,5 @@ jobs:
         run: npm run test
       - name: Type check
         run: npm run lint
-      - name: Build
-        run: npm run build
+      - name: Build production container
+        run: docker build --tag puma-intelligence:ci .
