@@ -23,9 +23,10 @@ public class AssistantApprovalController {
     private static final Set<String> ALLOWED_ACTIONS = Set.of("ADD_TO_CART", "UPDATE_CART", "PLACE_ORDER");
     private final AssistantApprovalRepository approvals;
     private final ObjectMapper objectMapper;
+    private final com.pumaintelligence.commerce.cart.CartService carts;
 
-    public AssistantApprovalController(AssistantApprovalRepository approvals, ObjectMapper objectMapper) {
-        this.approvals = approvals; this.objectMapper = objectMapper;
+    public AssistantApprovalController(AssistantApprovalRepository approvals, ObjectMapper objectMapper, com.pumaintelligence.commerce.cart.CartService carts) {
+        this.approvals = approvals; this.objectMapper = objectMapper; this.carts = carts;
     }
 
     public record CreateRequest(@NotBlank String actionType, @NotEmpty Map<String, Object> payload) {}
@@ -67,7 +68,25 @@ public class AssistantApprovalController {
             throw new ResponseStatusException(HttpStatus.GONE, "Approval request has expired.");
         }
         approval.setStatus(Boolean.TRUE.equals(request.approved()) ? "APPROVED" : "REJECTED");
-        return toResponse(approvals.save(approval));
+        AssistantApproval saved = approvals.save(approval);
+        if (Boolean.TRUE.equals(request.approved()) && approval.getActionType().equals("ADD_TO_CART")) {
+            Object slug = approval.getPayload().get("slug");
+            Object size = approval.getPayload().get("size");
+            Object quantity = approval.getPayload().get("quantity");
+            if (!(slug instanceof String productSlug) || !(size instanceof String productSize)
+                    || !(quantity instanceof Number count)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Approval payload is incomplete.");
+            }
+            carts.addItem(userId, productSlug, productSize, count.intValue());
+        }
+        if (Boolean.TRUE.equals(request.approved()) && approval.getActionType().equals("PLACE_ORDER")) {
+            Object key = approval.getPayload().get("idempotencyKey");
+            if (!(key instanceof String idempotencyKey)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order approval requires an idempotency key.");
+            }
+            carts.placeDemoOrder(userId, idempotencyKey);
+        }
+        return toResponse(saved);
     }
 
     private Map<String, Object> toResponse(AssistantApproval approval) {
