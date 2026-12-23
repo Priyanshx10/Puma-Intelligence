@@ -1,105 +1,113 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchCatalog } from "@/lib/catalog";
+import { catalogProducts, searchCatalog } from "@/lib/catalog";
 
 export const runtime = "nodejs";
 
 const categories = ["All", "Sportstyle", "Running", "Training"] as const;
-type Filters = { query: string; category: string; maxPrice: number | null; size: string };
+const functions = [
+  { name: "search_products", description: "Search the fictional sportswear catalogue. Use this when the user asks to find or recommend products.", parameters: { type: "OBJECT", properties: { query: { type: "STRING", description: "Product, color or material keywords." }, category: { type: "STRING", enum: ["All", "Sportstyle", "Running", "Training"] }, maxPrice: { type: "INTEGER", nullable: true }, size: { type: "STRING" } }, required: ["query", "category", "maxPrice", "size"] } },
+  { name: "get_product_details", description: "Retrieve the detail for one product by slug.", parameters: { type: "OBJECT", properties: { slug: { type: "STRING" } }, required: ["slug"] } },
+  { name: "compare_products", description: "Compare two to four products by their slugs.", parameters: { type: "OBJECT", properties: { slugs: { type: "ARRAY", items: { type: "STRING" } } }, required: ["slugs"] } },
+];
 
-function normalizeFilters(value: unknown): Filters {
-  if (!value || typeof value !== "object") throw new Error("Invalid filters");
-  const input = value as Record<string, unknown>;
-  const query = typeof input.query === "string" ? input.query.trim().slice(0, 120) : "";
-  const category = typeof input.category === "string" && categories.includes(input.category as typeof categories[number])
-    ? input.category : "All";
-  const maxPrice = typeof input.maxPrice === "number" && Number.isSafeInteger(input.maxPrice)
-    && input.maxPrice >= 0 && input.maxPrice <= 1_000_000 ? input.maxPrice : null;
-  const size = typeof input.size === "string" && /^(6|7|8|9|10|11|12|S|M|L|XL|XXL)$/i.test(input.size)
-    ? input.size.toUpperCase() : "";
-  return { query, category, maxPrice, size };
+type Product = (typeof catalogProducts)[number];
+type ToolResult = { products: Product[]; summary: string };
+
+function normalizeCategory(value: unknown) {
+  return typeof value === "string" && categories.includes(value as typeof categories[number]) ? value : "All";
+}
+
+function localProductsBySlugs(slugs: string[]) {
+  return catalogProducts.filter(product => slugs.includes(product.id) || slugs.includes(product.name.toLowerCase().replaceAll(" ", "-")));
+}
+
+async function executeTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
+  if (name === "search_products") {
+    const query = typeof args.query === "string" ? args.query.slice(0, 100) : "";
+    const category = normalizeCategory(args.category);
+    const maxPrice = typeof args.maxPrice === "number" && Number.isSafeInteger(args.maxPrice) && args.maxPrice >= 0 && args.maxPrice <= 1_000_000 ? args.maxPrice : undefined;
+    const size = typeof args.size === "string" && /^(6|7|8|9|10|11|12|S|M|L|XL|XXL)?$/i.test(args.size) ? args.size : "";
+    const products = searchCatalog({ query, category, maxPrice, size, sort: "price-asc" }).slice(0, 10);
+    return { products, summary: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, category: p.category, price: p.price, color: p.color, sizes: p.sizes }))) };
+  }
+  if (name === "get_product_details") {
+    const slug = typeof args.slug === "string" ? args.slug.slice(0, 100) : "";
+    const product = catalogProducts.find(p => p.id === slug || p.name.toLowerCase().replaceAll(" ", "-") === slug);
+    const products = product ? [product] : [];
+    return { products, summary: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, description: p.description, price: p.price, sizes: p.sizes }))) };
+  }
+  if (name === "compare_products") {
+    const slugs = Array.isArray(args.slugs) && args.slugs.length >= 2 && args.slugs.length <= 4 && args.slugs.every(v => typeof v === "string") ? args.slugs as string[] : [];
+    const products = localProductsBySlugs(slugs);
+    return { products, summary: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, category: p.category, price: p.price, material: p.material }))) };
+  }
+  throw new Error("Tool is not allow-listed.");
+}
+
+async function callGemini(apiKey: string, model: string, contents: unknown[]) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(15_000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: "You are the shopping assistant for an independent fictional sportswear portfolio demo. Use the provided read-only tools to search, inspect and compare catalogue products. Never invent prices, stock, discounts or product facts. Never claim to place an order or change a cart. State that all products and inventory are fictional demo data. Be concise and helpful." }] },
+      contents,
+      tools: [{ functionDeclarations: functions }],
+      toolConfig: { functionCallingConfig: { mode: "AUTO" } },
+      generationConfig: { temperature: 0.2, maxOutputTokens: 512 },
+    }),
+  });
+  if (!response.ok) throw new Error("AI provider request failed");
+  return await response.json() as { candidates?: Array<{ content?: { role?: string; parts?: Array<{ text?: string; functionCall?: { name: string; args?: Record<string, unknown> } }> } }> };
 }
 
 export async function POST(request: NextRequest) {
   let body: unknown;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-
   if (!body || typeof body !== "object" || typeof (body as Record<string, unknown>).prompt !== "string") {
     return NextResponse.json({ error: "A prompt string is required." }, { status: 400 });
   }
   const prompt = ((body as Record<string, unknown>).prompt as string).trim();
-  if (!prompt || prompt.length > 160) {
-    return NextResponse.json({ error: "Prompt must contain 1–160 characters." }, { status: 400 });
-  }
-
+  if (!prompt || prompt.length > 160) return NextResponse.json({ error: "Prompt must contain 1–160 characters." }, { status: 400 });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI is not configured. Use catalogue search fallback." }, { status: 503 });
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
   try {
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: [
-          "You interpret shopping queries for an independent sportswear demo catalogue.",
-          "Extract only filters explicitly implied by the user. Never invent products, prices, availability, or claims.",
-          "Categories: Sportstyle, Running, Training. Sizes: shoe sizes 6–12 or apparel sizes S, M, L, XL, XXL.",
-          "Return a short friendly reply saying you are searching the fictional demo catalogue; do not claim you already found products.",
-          "Use All for no category, null for no budget, and empty string for no size.",
-          "The query field contains useful product, color, or material keywords only.",
-        ].join(" ") }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 512,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              reply: { type: "STRING" },
-              filters: {
-                type: "OBJECT",
-                properties: {
-                  query: { type: "STRING" },
-                  category: { type: "STRING", enum: ["All", "Sportstyle", "Running", "Training"] },
-                  maxPrice: { type: "INTEGER", nullable: true },
-                  size: { type: "STRING" },
-                },
-                required: ["query", "category", "maxPrice", "size"],
-              },
-            },
-            required: ["reply", "filters"],
-          },
-        },
-      }),
-    });
-    if (!upstream.ok) return NextResponse.json({ error: "The AI provider could not process this request." }, { status: 502 });
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const contents: unknown[] = [{ role: "user", parts: [{ text: prompt }] }];
+    const allProducts = new Map<string, Product>();
+    let finalText = "";
+    let toolCalls = 0;
 
-    const payload = await upstream.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-    const output = payload.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
-    if (!output) throw new Error("Empty model response");
-    const parsed = JSON.parse(output) as { reply?: unknown; filters?: unknown };
-    const filters = normalizeFilters(parsed.filters);
-    const reply = typeof parsed.reply === "string" && parsed.reply.trim()
-      ? parsed.reply.trim().slice(0, 240) : "I'll look for matching pieces in the demo catalogue.";
+    for (let step = 0; step < 3; step++) {
+      const payload = await callGemini(apiKey, model, contents);
+      const candidate = payload.candidates?.[0]?.content;
+      const parts = candidate?.parts ?? [];
+      if (!candidate || parts.length === 0) throw new Error("AI returned no candidate.");
+      contents.push({ role: "model", parts });
+      const calls = parts.flatMap(part => part.functionCall ? [part.functionCall] : []);
+      for (const call of calls) {
+        if (toolCalls >= 3) break;
+        const result = await executeTool(call.name, call.args ?? {});
+        result.products.forEach(product => allProducts.set(product.id, product));
+        contents.push({ role: "user", parts: [{ functionResponse: { name: call.name, response: { result: result.summary } } }] });
+        toolCalls++;
+      }
+      finalText = parts.map(part => part.text ?? "").filter(Boolean).join(" ").trim();
+      if (calls.length === 0 || toolCalls >= 3) break;
+    }
 
-    const matches = searchCatalog({
-      query: filters.query,
-      category: filters.category,
-      maxPrice: filters.maxPrice ?? undefined,
-      size: filters.size,
-      sort: "price-asc",
-    });
-    const data = matches.slice(0, 12);
+    const data = [...allProducts.values()].slice(0, 10);
+    if (!finalText) finalText = data.length
+      ? `I found ${data.length} matching products in the fictional demo catalogue.`
+      : "I can help search or compare the fictional demo catalogue. What type of product are you looking for?";
     return NextResponse.json({
-      mode: "ai", reply, data,
-      meta: { total: matches.length, returned: data.length, currency: "INR", source: "synthetic-demo-catalog", hasMore: matches.length > data.length, filters },
+      mode: "agent", reply: finalText.slice(0, 500), data,
+      meta: { total: data.length, returned: data.length, currency: "INR", source: "synthetic-demo-catalog", toolCalls },
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "AI request failed. Use catalogue search fallback." }, { status: 502 });
+    return NextResponse.json({ error: "The AI assistant could not complete this request. Use deterministic catalogue search fallback." }, { status: 502 });
   }
 }
