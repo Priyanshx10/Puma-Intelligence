@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 
 type Product = {
   id: string; name: string; category: string; price: number;
-  color: string; description: string; sizes: string[]; image: string; imageSource: string;
+  color: string; description: string; sizes: string[]; image: string; imageSource: string; photographer: string;
 };
 type ChatMessage = {
   id: number; role: "assistant" | "user"; text: string;
@@ -134,7 +134,7 @@ export default function ShoppingAssistant() {
                           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
                         </div>
                         <h4>{product.name}</h4>
-                        <p>{product.color} · Sizes {product.sizes.join(", ")}</p>
+                        <p>{product.color} · Sizes {product.sizes.join(", ")}</p><p className="assistant-photo-credit">Photo: {product.photographer}</p>
                         <div className="assistant-product-links"><a href="#collection" onClick={() => setIsOpen(false)}>VIEW IN COLLECTION ↗</a><a href={product.imageSource} target="_blank" rel="noopener noreferrer">PHOTO SOURCE ↗</a></div>
                       </div>
                     ))}
