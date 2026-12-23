@@ -2,96 +2,110 @@
 
 ## Design objective
 
-Keep the project deployable for a personal portfolio at a target recurring infrastructure cost of $0. This is appropriate for interview demos and low traffic, not for a real retail workload or an uptime commitment. Every provider has quotas, eligibility rules and terms that can change.
+Run an interview-demo version with a $0 recurring infrastructure target. This is not an unlimited or production-SLA design. Free-tier eligibility, limits and terms can change; verify them before deployment.
 
-## Recommended topology
+## Proposed hosted topology
 
 ```text
 Browser
   |
   v
-Vercel Hobby — Next.js storefront + lightweight Route Handlers
-  |                         |
-  |                         +--> Gemini API (optional; only if free tier is eligible)
+Vercel Hobby — Next.js storefront + BFF routes
+  |-- optional Gemini API (function calling + embeddings)
   |
-  +--> Render Free — Java 21 / Spring Boot API (next backend milestone)
-             |
-             v
-        Neon Free — PostgreSQL
+  v
+Render Free — Java 21 / Spring Boot API
+  |
+  v
+Neon Free — PostgreSQL + pgvector
 ```
 
-Use the current Next.js catalogue API until the Spring Boot service is implemented. When Spring Boot is ready, move business rules and persistence to that service and keep Next.js focused on presentation and BFF responsibilities.
+OpenSearch is optional and intended for local Docker evaluation. PostgreSQL full-text search is the default and fallback, avoiding another hosted service and recurring cost.
 
-## Provider choices and caveats
+## Services and constraints
 
-### Frontend: Vercel Hobby
+| Layer | Service | Target cost | Limits / caveats |
+|---|---|---:|---|
+| Frontend and Next.js BFF | Vercel Hobby | $0 | Usage quotas; suitable for a personal portfolio demo |
+| Java API | Render Free web service | $0 | Sleeps after inactivity; cold starts; not suitable for production SLAs |
+| Database | Neon Free PostgreSQL | $0 | Storage, compute and egress quotas; scale-to-zero cold queries |
+| Vector retrieval | pgvector extension on Neon | Included with DB | Shares database compute/storage/egress quotas |
+| AI | Gemini API free tier | $0 if eligible | Account/project eligibility and model quotas vary; deterministic fallback works without key |
+| Search | PostgreSQL full-text | Included | Good starting point for a small catalogue |
+| Optional search evaluation | Local OpenSearch Docker profile | $0 software cost | Requires local RAM/CPU; do not deploy a paid managed cluster for this demo |
+| CI | GitHub Actions | $0 target | Usage allowances and policy apply |
+| Images | Pexels License | $0 | Attribution/source records included; no implied endorsement |
 
-- Listed price: $0.
-- Includes 100 GB fast data transfer, 1 million CDN requests and 1 million function invocations per month in the current plan documentation.
-- Exceeding limits can pause some features until usage resets.
-- Suitable for a personal portfolio showcase; confirm the current plan terms for your account before deployment.
+Provider references:
+- Vercel Hobby: https://vercel.com/docs/plans/hobby
+- Neon plans: https://neon.com/docs/introduction/plans
+- Render free services: https://render.com/docs/free
+- Gemini API: https://ai.google.dev/gemini-api/docs/get-started
+- Pexels License: https://www.pexels.com/license/
 
-Official documentation: https://vercel.com/docs/plans/hobby
+## Local full-stack run
 
-### Database: Neon Free
+Copy `.env.example` to `.env`, set a local `JWT_SECRET` with at least 32 bytes and optionally add a Gemini API key. Then run:
 
-- Listed price: $0/month.
-- 100 CU-hours per project/month.
-- 1 GB Postgres storage per project.
-- 5 GB public network transfer per project/month.
-- Compute scales to zero after 5 minutes of inactivity, so the first query after idle can be slower.
-- This is enough for a small synthetic product catalogue, demo cart and interview traffic, not production-scale retail.
+```bash
+docker compose --profile backend up --build
+```
 
-Official documentation: https://neon.com/docs/introduction/plans
+This starts the Next.js storefront, pgvector/PostgreSQL and Spring Boot API. Open:
+- Storefront: http://localhost:3000
+- Spring Boot API: http://localhost:8080
+- API health: http://localhost:8080/actuator/health
+- Next.js health: http://localhost:3000/api/health
 
-### Java API: Render Free
+To include optional OpenSearch:
 
-- Free web services are available for hobby projects and testing.
-- A service spins down after 15 minutes without inbound traffic and takes about one minute to start again on the next request.
-- The free service has an ephemeral filesystem; never store database files, uploaded product photos or important state on its local disk.
-- The workspace receives 750 free instance hours per calendar month. Free instances have limitations and Render explicitly says not to use them for production applications.
-- Use Neon as the persistent database, not Render's free Postgres for this portfolio architecture.
+```bash
+docker compose --profile backend --profile search up --build
+```
 
-Official documentation: https://render.com/docs/free
+OpenSearch runs without its security plugin only in this isolated local showcase profile. Do not expose that service publicly.
 
-### AI: Gemini API free tier is optional
+Stop services with `docker compose --profile backend --profile search down`. Persistent local database/search data can be removed with `docker compose --profile backend --profile search down -v`.
 
-- Do not make the project dependent on a paid LLM.
-- Free-tier eligibility, model availability and quotas depend on Google's current account/project policy and may vary.
-- Leave `GEMINI_API_KEY` unset to use the deterministic catalogue-search fallback.
-- Never commit API keys or expose them through a `NEXT_PUBLIC_` variable.
+## Hosted configuration
 
-Official documentation: https://ai.google.dev/gemini-api/docs/get-started
+### Neon
+1. Create a free Postgres project.
+2. Enable the `vector` extension if it is not already enabled.
+3. Set the JDBC connection URL on Render as `DATABASE_URL=jdbc:postgresql://...`, plus `DATABASE_USERNAME` and `DATABASE_PASSWORD`.
+4. Flyway applies the schema and synthetic demo catalogue migrations at API startup.
 
-### Images: Pexels License
+### Render
+1. Create a free web service from the repository.
+2. Set root directory to `backend` and use the backend Dockerfile.
+3. Set `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, and optional `GEMINI_API_KEY`.
+4. Set `JWT_SECRET` to a unique random value of at least 32 bytes. Never use the local development default in a hosted environment.
+5. Render free instances sleep when idle; expect cold starts.
 
-- Pexels says its photos can be used for free on websites and commercial projects.
-- Do not imply that a person, brand or photographer endorses this independent demo.
-- Each image source and photographer is referenced in `lib/product-media.ts`.
-- Photos are illustrative stock references, not official PUMA products.
+### Vercel
+1. Import `Priyanshx10/Puma-Intelligence` and select the repository root / Next.js.
+2. Set Node.js 22.x.
+3. Set `COMMERCE_API_URL` to the Render API base URL.
+4. Set `GEMINI_API_KEY` and `GEMINI_MODEL` only if eligible for the Gemini free tier.
+5. Keep `DATABASE_URL` and `JWT_SECRET` out of the Next.js environment unless required by a server-only deployment feature; the database credentials belong on the Java API.
+6. Add the Vercel domain to Spring Boot `CORS_ALLOWED_ORIGINS`.
 
-License: https://www.pexels.com/license/
+The connected Vercel account previously did not show a project linked to this repository. Import and link it before expecting a live deployment. No hosted project should be described as deployed until smoke tests pass.
 
-### CI and containers
+## Free-tier cost guardrails
 
-- GitHub Actions runs tests, TypeScript validation and a production Docker build.
-- Docker Engine and Compose are free local development tools.
-- The Docker image uses Next.js standalone output and a non-root runtime user.
-- Keep CI simple; do not add paid observability, hosted search, managed Redis or a paid vector database for this portfolio.
+1. Leave Gemini optional; deterministic product search must continue without it.
+2. Use Neon Free for the demo database and monitor storage, compute and egress.
+3. Use PostgreSQL full-text search; start OpenSearch only locally when evaluating relevance.
+4. Do not add paid Redis, hosted vector DB, managed OpenSearch, image CDN or paid observability.
+5. Never commit secrets. Keep JWT and Gemini keys server-side.
+6. Re-check all provider limits before a public showcase; free tiers do not guarantee unlimited capacity or production availability.
 
-## Cost guardrails
+## Known limitations
 
-1. Do not attach a paid billing plan just to make the demo work.
-2. Keep Gemini optional; use the rule-based fallback when free inference is unavailable.
-3. Keep product photos on Pexels-hosted image URLs; do not add a paid image CDN or image-generation API.
-4. Use Neon Free for the future Postgres service and monitor storage/egress.
-5. Use Render Free only for an interview demo; cold starts and monthly limits are expected.
-6. Avoid AWS managed services, hosted OpenSearch, paid Redis, paid vector databases and paid analytics until there is a real need and budget.
-7. Re-check plan limits before each deployment; provider pricing and free allowances change.
-
-## What is not free or not guaranteed
-
-- A custom domain name is normally a separate purchase.
-- Gemini API free-tier access is not guaranteed for every Google project/account.
-- Provider free tiers do not provide production SLAs, guaranteed capacity or unlimited usage.
-- If traffic or data grows beyond the included quotas, pause the service or deliberately choose a paid plan; never assume overages are free.
+- A custom domain may cost money.
+- Gemini free-tier availability varies by account/project and quota.
+- Render Free cold starts make the first API request slower after inactivity.
+- Neon scale-to-zero can make the first database query slower.
+- OpenSearch local mode disables its security plugin and must not be exposed publicly.
+- The order flow is a synthetic PENDING_CONFIRMATION demo; no payment, shipment or real stock reservation is performed.
