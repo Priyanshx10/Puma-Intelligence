@@ -16,7 +16,7 @@ CREATE TABLE products (
     name VARCHAR(160) NOT NULL,
     category VARCHAR(40) NOT NULL,
     price NUMERIC(12,2) NOT NULL CHECK (price >= 0),
-    currency CHAR(3) NOT NULL DEFAULT 'INR',
+    currency VARCHAR(3) NOT NULL DEFAULT 'INR',
     active BOOLEAN NOT NULL DEFAULT TRUE,
     image_url TEXT,
     image_source_url TEXT,
