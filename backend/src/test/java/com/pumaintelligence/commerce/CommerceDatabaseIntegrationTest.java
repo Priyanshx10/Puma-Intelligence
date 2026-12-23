@@ -8,24 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
-@Testcontainers
 @SpringBootTest
 class CommerceDatabaseIntegrationTest {
-    @Container
-    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("pgvector/pgvector:pg16")
-        .withDatabaseName("commerce_test")
-        .withUsername("test")
-        .withPassword("test");
-
     @DynamicPropertySource
     static void databaseProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.datasource.url", () -> System.getenv().getOrDefault("DATABASE_URL", "jdbc:postgresql://localhost:5432/puma_intelligence"));
+        registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("DATABASE_USERNAME", "puma"));
+        registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("DATABASE_PASSWORD", "puma"));
     }
 
     @Autowired ProductRepository products;
@@ -33,7 +23,6 @@ class CommerceDatabaseIntegrationTest {
     @Test
     void flywayCreatesSchemaAndSeedsTwelveDemoProducts() {
         assertThat(products.count()).isEqualTo(12);
-        assertThat(products.findTop50ByActiveTrueAndCategoryIgnoreCaseOrderByNameAsc("Running"))
-            .isNotEmpty();
+        assertThat(products.findTop50ByActiveTrueAndCategoryIgnoreCaseOrderByNameAsc("Running")).isNotEmpty();
     }
 }
