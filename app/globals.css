@@ -294,3 +294,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:600px){.assistant-widget{right:12px;bottom:14px}.assistant-launcher{height:48px;padding:0 15px}.assistant-panel{right:0;bottom:60px;height:min(620px,calc(100dvh - 92px))}}
 
 .assistant-mode-label{display:block;margin:0 0 5px 2px;color:#999;font-size:6px;font-weight:700;letter-spacing:1px}
+
+/* Licensed stock photography in assistant product results */
+.assistant-product-image{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#ecebe7;margin-bottom:10px}
+.assistant-product-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.assistant-product-links a{font-size:8px;font-weight:700;letter-spacing:.8px}
+.assistant-product-links a:last-child{color:#777}
