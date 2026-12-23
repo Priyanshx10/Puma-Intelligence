@@ -32,17 +32,21 @@ public class CatalogController {
             throw new IllegalArgumentException("Search query or category is too long.");
         }
         String normalizedCategory = category.trim();
+        String query = q.trim();
         List<ProductEntity> matches;
-        if (maxPrice != null && !normalizedCategory.equalsIgnoreCase("All")) {
-            matches = products.findTop50ByActiveTrueAndCategoryIgnoreCaseAndPriceLessThanEqualOrderByPriceAsc(
-                normalizedCategory, maxPrice);
+        if (!query.isBlank()) {
+            matches = products.searchFullText(query);
+        } else if (maxPrice != null && !normalizedCategory.equalsIgnoreCase("All")) {
+            matches = products.findTop50ByActiveTrueAndCategoryIgnoreCaseAndPriceLessThanEqualOrderByPriceAsc(normalizedCategory, maxPrice);
         } else if (!normalizedCategory.equalsIgnoreCase("All")) {
             matches = products.findTop50ByActiveTrueAndCategoryIgnoreCaseOrderByNameAsc(normalizedCategory);
         } else {
             matches = products.findTop50ByActiveTrueOrderByNameAsc();
-            if (maxPrice != null) matches = matches.stream().filter(p -> p.getPrice().compareTo(maxPrice) <= 0).toList();
         }
-        String query = q.trim().toLowerCase(Locale.ROOT);
+        matches = matches.stream()
+            .filter(p -> normalizedCategory.equalsIgnoreCase("All") || p.getCategory().equalsIgnoreCase(normalizedCategory))
+            .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
+            .toList();
         List<Map<String, Object>> data = matches.stream()
             .filter(p -> query.isBlank() || p.getName().toLowerCase(Locale.ROOT).contains(query)
                 || p.getCategory().toLowerCase(Locale.ROOT).contains(query))
