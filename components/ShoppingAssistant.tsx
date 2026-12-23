@@ -83,7 +83,7 @@ export default function ShoppingAssistant() {
             const { value, done } = await reader.read();
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
-            const events = buffer.split("\\n\\n");
+            const events = buffer.split("\n\n");
             buffer = events.pop() ?? "";
             for (const eventBlock of events) {
               const eventName = eventBlock.match(/^event: (.+)$/m)?.[1];
