@@ -19,8 +19,8 @@ public class ProductEntity {
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal price;
     @Column(nullable = false, length = 3) private String currency;
     @Column(nullable = false) private boolean active;
-    @Column(name = "image_url", length = 1000) private String imageUrl;
-    @Column(name = "image_source_url", length = 1000) private String imageSourceUrl;
+    @Column(name = "image_url", columnDefinition = "text") private String imageUrl;
+    @Column(name = "image_source_url", columnDefinition = "text") private String imageSourceUrl;
     @Column(name = "created_at", nullable = false) private Instant createdAt;
 
     protected ProductEntity() {}
