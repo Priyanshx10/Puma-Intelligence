@@ -25,7 +25,7 @@ public class KnowledgeController {
  @PostMapping("/api/v1/knowledge/search")
  public Map<String,Object> search(@Valid @RequestBody SearchRequest request){
   String vector=embeddings.toPgVector(embeddings.embed(request.query()));
-  List<Map<String,Object>> results=jdbc.queryForList("SELECT source_key,chunk_text,metadata,1-(embedding <=> CAST(? AS vector)) AS similarity FROM knowledge_chunks WHERE embedding IS NOT NULL ORDER BY embedding <=> CAST(? AS vector) LIMIT ?",vector,vector,request.topK());
+  List<Map<String,Object>> results=jdbc.queryForList("SELECT source_key,chunk_text,metadata::text AS metadata,1-(embedding <=> CAST(? AS vector)) AS similarity FROM knowledge_chunks WHERE embedding IS NOT NULL ORDER BY embedding <=> CAST(? AS vector) LIMIT ?",vector,vector,request.topK());
   return Map.of("query",request.query(),"results",results,"retrieval","pgvector-cosine");
  }
  private List<String> split(String content){String value=content.trim().replaceAll("\\s+"," ");List<String> chunks=new ArrayList<>();for(int i=0;i<value.length();i+=900)chunks.add(value.substring(i,Math.min(i+900,value.length())));return chunks;}
