@@ -1,80 +1,109 @@
 # Deployment and local runtime
 
-## Current runtime
+## Current application
 
-The project currently runs as a Next.js 16 App Router application with:
-- `GET /api/catalog` — deterministic, in-memory synthetic catalogue search.
-- `POST /api/assistant` — optional server-side Gemini query understanding with rule-based fallback.
-- `GET /api/health` — lightweight health response.
-- Browser-local demo bag and fictional checkout confirmation.
+- Next.js 16 storefront and BFF routes.
+- Spring Boot 3.5 / Java 21 commerce API.
+- PostgreSQL with Flyway migrations and pgvector extension.
+- JWT authentication, role-based access and server-side approval workflow.
+- Gemini function calling, SSE status/result stream and deterministic fallback.
+- PostgreSQL full-text search; optional OpenSearch.
+- Demo-only order lifecycle; no payment or shipment integration.
 
-There is no Java/Spring Boot service or PostgreSQL database connected yet. Do not treat the current demo bag or catalogue as production commerce persistence.
+## Local full-stack startup
 
-## Free-tier showcase architecture
+Copy `.env.example` to `.env`, set a unique local `JWT_SECRET` (32+ bytes), and optionally set `GEMINI_API_KEY`.
 
-| Layer | Suggested service | Cost target | Important limitation |
-|---|---|---:|---|
-| Frontend + Next.js routes | Vercel Hobby | $0 | Usage quotas; suitable for a personal portfolio demo |
-| PostgreSQL (next backend phase) | Neon Free | $0 | 1 GB/project, 100 CU-hours/project/month, 5 GB egress/project; scales to zero |
-| Java/Spring Boot API (next backend phase) | Render Free web service | $0 | Spins down after 15 minutes idle; cold start can take about a minute; not production-grade |
-| CI | GitHub Actions | $0 target | Public-repo and account usage policies apply |
-| Product photos | Pexels License | $0 | Use only within license terms; no implied endorsement |
-| AI | Gemini API free tier, optional | $0 if eligible and within quota | Eligibility and quotas vary; deterministic fallback works without a key |
-| Local containers | Docker Engine / Compose | $0 software cost | Requires local machine resources |
-
-Read [the detailed free-tier architecture and limits](docs/architecture/free-tier-deployment.md). Free tiers have quotas and provider terms; this is a $0 design target, not a promise of unlimited availability.
-
-## Vercel Hobby setup
-
-1. Import `Priyanshx10/Puma-Intelligence` into your Vercel account/team.
-2. Select the repository root as the project root and Next.js as the framework preset.
-3. Use Node.js 22.x and `npm run build`.
-4. Add `GEMINI_API_KEY` and optionally `GEMINI_MODEL` only if you choose to enable Gemini and your project has free-tier access. Never expose the key with a `NEXT_PUBLIC_` prefix.
-5. Leave the key unset to keep the application fully usable with deterministic catalogue search.
-
-The connected Vercel account currently does not show a project linked to this repository. Import/link it before expecting preview or production deployments.
-
-## Local production container
-
-Prerequisite: Docker Engine with Compose plugin.
+Start the storefront, Postgres and Spring Boot API:
 
 ```bash
-docker compose up --build
+docker compose --profile backend up --build
 ```
 
-Open `http://localhost:3000`. Stop with:
+Add local OpenSearch when evaluating the optional search integration:
 
 ```bash
-docker compose down
+docker compose --profile backend --profile search up --build
 ```
 
-The image uses Next.js standalone output, a multi-stage Node 22 Alpine build and a non-root runtime user. The Gemini key is passed only at runtime through the environment.
+Endpoints:
+- Storefront: `http://localhost:3000`
+- Next health: `GET /api/health`
+- Spring health: `GET http://localhost:8080/actuator/health`
+- Catalogue: `GET http://localhost:8080/api/v1/catalog`
+- Search: `GET http://localhost:8080/api/v1/search?q=running`
 
-## CI checks
+Stop containers with `docker compose --profile backend --profile search down`. Add `-v` only when intentionally deleting local database/search volumes.
 
-GitHub Actions runs:
-- `npm install` (the repository currently does not commit a package lockfile).
-- `npm test` — catalogue unit tests.
-- `npm run lint` — TypeScript validation.
-- `docker build --tag puma-intelligence:ci .` — production container build, including the Next.js production build.
+## Authentication and approvals
 
-Dependabot checks npm and GitHub Actions dependencies weekly.
+- Register: `POST /api/auth/register` through the Next.js BFF.
+- Login: `POST /api/auth/login`.
+- The BFF stores the access token in an HttpOnly, SameSite=Lax cookie.
+- The public registration endpoint always creates CUSTOMER. It cannot create an ADMIN.
+- Admin-only knowledge ingestion: `POST /api/v1/admin/knowledge`.
+- Admin-only OpenSearch index rebuild: `POST /api/v1/admin/search-index/rebuild`.
+- Assistant cart actions create an expiring approval. A signed-in user must explicitly approve before the backend mutates the server cart.
+- Demo order approval records a PENDING_CONFIRMATION order. It does not process payment or ship goods.
 
-## Smoke checks after deployment
+To create a demo admin, use a controlled database operation after verifying the account identity; do not expose a public admin registration flow.
 
-- `GET /api/health` returns `status: ok`.
-- `GET /api/catalog` returns synthetic products and metadata.
-- `GET /api/catalog?category=Running&maxPrice=9000` applies filters.
-- The storefront renders on desktop and mobile.
-- Product photos load from Pexels; if a remote photo fails, the original local SVG fallback is used.
-- Product details link to the correct Pexels source page and identify photos as illustrative stock imagery.
-- The assistant uses Gemini only when configured; otherwise it clearly falls back to deterministic search.
-- Cart and checkout remain local-only demo behavior.
+## Environment variables
 
-## Security notes
+Frontend / Next.js:
+- `COMMERCE_API_URL`: Spring Boot base URL. If absent/unavailable, catalogue search falls back to the in-memory demo catalogue.
+- `GEMINI_API_KEY`: optional server-only key for Gemini tool calling.
+- `GEMINI_MODEL`: optional model identifier (default `gemini-2.5-flash`).
 
-- Gemini credentials are server-only.
-- API prompt and catalogue query inputs have length and value validation.
-- Baseline security response headers are configured in `next.config.ts`.
-- No payment, customer identity, or real inventory data is collected.
-- Before a public production deployment, add persistent authentication, server-side authorization, abuse controls/rate limiting, database backups, integration/e2e tests and observability.
+Spring Boot:
+- `DATABASE_URL`: JDBC URL for PostgreSQL.
+- `DATABASE_USERNAME`, `DATABASE_PASSWORD`.
+- `JWT_SECRET`: unique random secret, at least 32 bytes; never use the local default in hosted environments.
+- `CORS_ALLOWED_ORIGINS`: comma-separated allowed storefront origins.
+- `GEMINI_API_KEY`: optional key for embedding generation and RAG.
+- `OPENSEARCH_URL`, `OPENSEARCH_USERNAME`, `OPENSEARCH_PASSWORD`: optional search integration.
+
+Do not commit credentials or use `NEXT_PUBLIC_` for secrets.
+
+## Hosted free-tier setup
+
+See [free-tier deployment architecture](docs/architecture/free-tier-deployment.md). Suggested showcase setup:
+- Vercel Hobby for Next.js.
+- Render Free for Spring Boot (cold starts expected).
+- Neon Free for PostgreSQL + pgvector.
+- PostgreSQL full-text search as default; OpenSearch only local/optional.
+- Gemini free tier only if your account/project is eligible.
+
+The connected Vercel account previously did not show a project linked to this repository. Import/link the project and configure its environment before expecting preview or production deployments. No hosted environment is currently verified.
+
+## CI and test coverage
+
+GitHub Actions checks:
+- Node catalogue tests.
+- TypeScript validation.
+- Next.js production Docker build.
+- Java 21 Maven verification.
+- PostgreSQL-backed Flyway, catalogue and cart/order integration tests using a pgvector Postgres service.
+
+Run locally:
+```bash
+npm test
+npm run lint
+mvn -B -f backend/pom.xml verify
+```
+
+## Smoke tests
+
+1. `GET /api/health` returns `status: ok`.
+2. `GET /api/v1/catalog` returns the 12 fictional products after Flyway migrations.
+3. `GET /api/v1/search?q=running` returns PostgreSQL full-text results.
+4. Register and log in; verify `GET /api/v1/me` with the HttpOnly session.
+5. Ask the assistant to find and compare products; verify tool execution and SSE result events.
+6. Request a cart addition, then approve it explicitly; verify `GET /api/v1/cart`.
+7. Create and approve a demo order with an idempotency key; verify replay does not duplicate it.
+8. As ADMIN, ingest a knowledge document and query RAG; confirm retrieval is disabled without a Gemini key.
+9. If OpenSearch is enabled, rebuild its index and compare its results with PostgreSQL fallback.
+
+## Production boundary
+
+This is a portfolio showcase, not production retail software. Before a real production launch, add rate limiting, password reset/recovery, refresh-token rotation, request tracing, structured logs, alerting, backup/restore drills, stronger concurrency/stock reservation rules, end-to-end tests, security review and a real payment integration.
