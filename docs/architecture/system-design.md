@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-PUMA Intelligence is an independent portfolio demonstration inspired by publicly observable sportswear retail workflows. It is not an official PUMA system. Product concepts, prices, inventory, carts and orders are synthetic.
+PUMA Intelligence is an independent portfolio demonstration inspired by publicly observable sportswear retail workflows. It is not an official PUMA system. Product concepts, prices, customers, stock, carts and orders are synthetic.
 
 ## Current runtime
 
@@ -10,86 +10,79 @@ PUMA Intelligence is an independent portfolio demonstration inspired by publicly
 Browser
   |
   v
-Next.js App Router (Vercel target)
-  |-- Storefront UI (React + TypeScript)
-  |-- GET /api/catalog
-  |     `-- in-memory synthetic catalogue + Pexels media metadata
-  |-- POST /api/assistant
-  |     |-- optional Gemini structured query extraction
-  |     `-- validated filters -> deterministic catalogue search
-  `-- GET /api/health
+Next.js App Router (storefront + BFF)
+  |-- /api/catalog ------------------------+
+  |-- /api/auth/* -> HttpOnly session      |
+  |-- /api/assistant/stream -> Gemini      |
+  |       |-- search_products              |
+  |       |-- get_product_details          |
+  |       |-- compare_products             |
+  |       `-- search_knowledge (signed in) |
+  |                                        |
+  v                                        v
+Spring Boot 3.5 / Java 21 REST API <--- optional COMMERCE_API_URL
+  |-- Identity / JWT / RBAC
+  |-- Catalog / variants
+  |-- Inventory lookup
+  |-- Cart / demo orders
+  |-- Human approval workflow
+  |-- Assistant tool audit
+  |-- PostgreSQL full-text search
+  |-- Gemini embeddings -> pgvector RAG
+  `-- Optional OpenSearch adapter
+             |
+             v
+       PostgreSQL + pgvector
 ```
 
-The shopping bag and checkout confirmation remain browser-local. There is no database, user authentication, real inventory, payment, shipment or order persistence in the current runtime.
+If the Spring Boot URL is not configured or unavailable, the Next.js catalogue endpoint falls back to the synthetic in-memory catalogue. The assistant falls back to deterministic product search when Gemini is unavailable. The browser still has a separate local demo bag; assistant-approved actions write to the authenticated server cart.
 
-## Target architecture: Java modular monolith
+## Modular monolith boundaries
 
-Implement a Java 21 / Spring Boot service as a modular monolith before considering microservices.
+- **Identity:** users, BCrypt password hashes, JWT issuance, CUSTOMER/ADMIN roles.
+- **Catalog:** products, categories, variants, price and media references.
+- **Inventory:** demo stock availability by variant.
+- **Cart:** authenticated cart ownership and quantity limits.
+- **Orders:** idempotent PENDING_CONFIRMATION demo orders with immutable item snapshots; no payment.
+- **Assistant:** allow-listed read-only tools, tool audit and explicit approval requests.
+- **Knowledge:** document chunks, embeddings and semantic retrieval.
+- **Search:** PostgreSQL full-text search with optional OpenSearch adapter.
 
-```text
-Browser
-  |
-  v
-Next.js storefront / BFF
-  |
-  v
-Spring Boot REST API
-  |-- Identity / authorization
-  |-- Catalog
-  |-- Inventory
-  |-- Cart
-  |-- Orders
-  `-- Analytics
-  |
-  v
-Neon PostgreSQL (free-tier showcase environment)
-  `-- Flyway migrations
-```
+Keep these modules in one Spring Boot process and one PostgreSQL database for the showcase. Do not split into microservices before there is a measured scaling or ownership need.
 
-Next.js should own presentation, page composition and a thin backend-for-frontend boundary. Spring Boot should own business rules, validation, authorization, transactions and persistence.
+## Security and transaction rules
 
-## Module boundaries
+1. Controllers translate HTTP; application services own business behavior.
+2. API DTOs are separate from persistence entities.
+3. Money uses `BigDecimal`, never floating point.
+4. Passwords use BCrypt; JWT secrets are server-side and at least 32 bytes.
+5. Public registration can only create CUSTOMER accounts; ADMIN is provisioned out-of-band.
+6. Resource ownership is checked for carts, orders and approvals.
+7. Assistant tools are read-only; tool names and arguments are allow-listed and bounded.
+8. AI-proposed cart/order mutations create expiring pending approvals; the backend executes only after the owner approves.
+9. Order creation uses a per-user idempotency key; it creates only a synthetic PENDING_CONFIRMATION record.
+10. Flyway owns schema evolution; Hibernate validates rather than creates schema.
+11. No external model call runs inside a database transaction.
 
-- **Catalog:** products, categories, variants, pricing snapshots and product-media references.
-- **Inventory:** stock by SKU/location, reservations and concurrency-safe mutations.
-- **Cart:** authenticated cart ownership, quantity rules and price recalculation.
-- **Orders:** idempotent order creation, immutable order-line snapshots and state transitions.
-- **Identity:** authentication and role-based access control.
-- **Analytics:** read models and operational summaries; do not mix analytics writes into checkout transactions.
+## AI tool calling and streaming
 
-Modules own their persistence and communicate through explicit application interfaces. Keep the first deployment a single Spring Boot process and a single Postgres database.
+Gemini receives a bounded tool schema for product search, product details, product comparison and authenticated knowledge retrieval. The server validates tool names/arguments, executes only the allow-listed operations and limits the tool loop. Tool runs are persisted to an audit table. Cart and order mutations are never exposed as autonomous model tools.
 
-## Engineering rules
+The assistant stream uses SSE events for progress and final result. It is event-streaming, not token-by-token streaming. Token streaming can be a later UX improvement.
 
-1. Controllers translate HTTP requests/responses; application services orchestrate use cases.
-2. Business invariants live in domain/application services.
-3. API DTOs are separate from JPA entities.
-4. Money uses `BigDecimal`, never floating point.
-5. Inventory changes are transactional and concurrency-safe.
-6. Order creation is idempotent and uses an idempotency key.
-7. Authorization and resource ownership are checked server-side.
-8. Flyway owns schema evolution; Hibernate validates rather than creates schema.
-9. External provider calls never occur inside long-running database transactions.
-10. Secrets stay in environment variables or a secret manager; never commit credentials.
+## RAG and search
 
-## AI conversational commerce target
+- Knowledge ingestion is ADMIN-only.
+- Gemini `gemini-embedding-001` produces 768-dimensional embeddings.
+- PostgreSQL pgvector stores vectors and retrieves by cosine distance.
+- Search results include source metadata; only ingested documents can be retrieved.
+- PostgreSQL full-text search is the default catalogue search.
+- OpenSearch is optional, locally hosted for the portfolio demo, and can be rebuilt by an ADMIN. PostgreSQL remains the fallback.
 
-The current Gemini route only interprets a user query into validated catalogue filters. It does not call tools autonomously.
+## Eventual production boundary
 
-Next steps:
-1. Introduce Vercel AI SDK or a small provider adapter behind a server interface.
-2. Expose safe catalogue tools such as `searchProducts`, `getProductDetails` and `compareProducts`.
-3. Validate tool arguments on the server and enforce bounded result sizes.
-4. Require explicit human confirmation for cart mutations and order placement.
-5. Add SSE streaming for response progress and tool status.
-6. Add trace IDs and an audit trail for tool invocations.
-
-RAG and vector search should follow only when product knowledge cannot be served reliably by relational queries and filters. Start with PostgreSQL full-text search; introduce pgvector only with an evaluation set that demonstrates a measurable improvement. OpenSearch is a later option, not a required first step.
-
-## Eventual checkout transaction
-
-The eventual checkout command validates cart ownership and prices, checks and reserves stock, creates the order and order lines, records an outbox event, and updates cart state in one database transaction. Payment remains simulated until a separately scoped payment integration is approved.
+Before any real retail use, add rate limiting, account recovery, refresh-token rotation, robust inventory reservation expiry/cancellation, request tracing, structured logs, monitoring, backups, security review, load tests and a payment provider. The current demo order API does not process payments or shipments.
 
 ## Free-tier deployment
 
-See [free-tier deployment architecture](free-tier-deployment.md). Render Free is for showcase/testing only and has cold starts; Neon Free is suitable for a small portfolio database, not a production retail workload.
+See [free-tier deployment architecture](free-tier-deployment.md). The proposed hosted setup is Vercel Hobby + Render Free + Neon Free, subject to cold starts and quotas. A hosted deployment has not yet been verified.
