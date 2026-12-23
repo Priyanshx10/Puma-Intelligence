@@ -300,3 +300,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .assistant-product-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .assistant-product-links a{font-size:8px;font-weight:700;letter-spacing:.8px}
 .assistant-product-links a:last-child{color:#777}
+
+.assistant-photo-credit{margin-top:4px!important;color:#858585!important;font-size:8px!important;letter-spacing:.3px}
