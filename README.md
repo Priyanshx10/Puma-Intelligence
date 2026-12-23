@@ -8,7 +8,7 @@
   <img alt="V0.2" src="https://img.shields.io/badge/release-V0.2-171717" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5.1-black" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3.1-149ECA" />
-  <img alt="AI / RAG" src="https://img.shields.io/badge/AI%20%2F%20RAG-deferred-777777" />
+  <img alt="AI" src="https://img.shields.io/badge/AI-Gemini%20query%20understanding-777777" />
 </p>
 
 > **Disclaimer:** This is an independent, non-commercial portfolio project inspired by publicly observable sportswear retail workflows. It is not affiliated with, endorsed by, or an official system of PUMA SE. PUMA names and marks belong to their respective owners. All sample products, prices, customers, carts, stock and metrics are fictional.
@@ -110,9 +110,9 @@ Engineering principles for the backend:
 
 See [system design](docs/architecture/system-design.md) and the [architecture decision records](docs/adr/).
 
-## AI and RAG are deferred
+## AI shopping assistant
 
-No LLM, embeddings, vector database, retrieval pipeline, RAG or autonomous agent is included in V0. Revisit those only after the storefront, API, database, deployment and core tests are stable.
+The floating shopping assistant supports Gemini-powered natural-language query understanding through a server-side API route. Gemini extracts a constrained set of catalogue filters; the server validates them and retrieves product matches from the synthetic catalogue. If Gemini is not configured or unavailable, the UI explicitly falls back to deterministic catalogue search. This increment does not include autonomous tool calling, conversation memory, embeddings, vector search or RAG. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` as server-side environment variables; see [the assistant feature notes](docs/features/ai-shopping-assistant.md).
 
 ## Local development
 
@@ -132,7 +132,7 @@ npm run lint
 npm run build
 ```
 
-No environment variables are required for the current client-only demo. See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel setup and post-deployment smoke checks.
+Set `GEMINI_API_KEY` to enable AI query understanding; without it, the assistant uses deterministic catalogue search. See [the assistant feature notes](docs/features/ai-shopping-assistant.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel setup and post-deployment smoke checks.
 
 ## Roadmap
 
@@ -143,7 +143,7 @@ No environment variables are required for the current client-only demo. See [DEP
 5. **V0.5 — Commerce:** server-backed cart, simulated checkout, orders and order history.
 6. **V0.6 — Operations:** admin workflows and summary analytics.
 7. **V0.7 — Hardening:** auth/RBAC, validation, automated tests, accessibility and observability.
-8. **Post-core:** separately scoped AI assistant and RAG capabilities.
+8. **Post-core:** embeddings, vector search and RAG after core commerce and quality checks.
 
 ## Resume positioning
 
