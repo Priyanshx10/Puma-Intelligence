@@ -66,8 +66,7 @@ public class AssistantApprovalController {
         if (!approval.getStatus().equals("PENDING")) throw new ResponseStatusException(HttpStatus.CONFLICT, "Approval is no longer pending.");
         if (approval.getExpiresAt().isBefore(Instant.now())) {
             approval.setStatus("EXPIRED");
-            approvals.save(approval);
-            throw new ResponseStatusException(HttpStatus.GONE, "Approval request has expired.");
+            return toResponse(approvals.save(approval));
         }
         approval.setStatus(Boolean.TRUE.equals(request.approved()) ? "APPROVED" : "REJECTED");
         AssistantApproval saved = approvals.save(approval);
